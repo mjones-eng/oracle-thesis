@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argument Architecture — Thesis I</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
+  :root {
+    --navy: #051C2C;
+    --dark-blue: #0B3D6B;
+    --accent: #2251FF;
+    --teal: #027B8E;
+    --text: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --bg: #FFFFFF;
+    --bg-warm: #FAFAF8;
+    --bg-sidebar: #F0F3F7;
+    --border-light: #E5E7EB;
+    --claim-bg: #051C2C;
+    --evidence-bg: #F5F8FC;
+    --logic-bg: #FFFBF0;
+    --logic-border: #D4A017;
+    --verdict-bg: #F0FFF4;
+    --verdict-border: #22C55E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    background: #243a5e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(135deg, rgba(34,81,255,0.08) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(2,123,142,0.06) 0%, transparent 50%);
+  }
+
+  .cover-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .cover-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 48px;
+  }
+
+  .cover-lines span {
+    display: block;
+    height: 1.5px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .cover-lines span:nth-child(1) { width: 120px; }
+  .cover-lines span:nth-child(2) { width: 180px; }
+  .cover-lines span:nth-child(3) { width: 240px; }
+  .cover-lines span:nth-child(4) { width: 300px; }
+  .cover-lines span:nth-child(5) { width: 360px; }
+
+  .cover h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+
+  .cover-rule {
+    width: 180px;
+    height: 3px;
+    background: #e2e6ec;
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #8EAFC4;
+    line-height: 1.5;
+    margin-bottom: 80px;
+  }
+
+  .cover-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #6A8499;
+    line-height: 1.8;
+  }
+
+  .cover-meta strong { color: #8EAFC4; font-weight: 500; }
+
+  .cover-bottom-rule {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 40px 20px;
+  }
+
+  .legend h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .legend-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .legend p {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--bg-warm);
+    border: 1px solid var(--border-light);
+  }
+
+  .legend-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .legend-swatch.claim { background: var(--claim-bg); }
+  .legend-swatch.evidence { background: var(--accent); }
+  .legend-swatch.logic { background: var(--logic-border); }
+  .legend-swatch.verdict { background: var(--verdict-border); }
+
+  .legend-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .legend-label strong {
+    display: block;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .legend-label span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+  }
+
+  .toc h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .toc-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .toc-list { list-style: none; }
+
+  .toc-list li {
+    font-family: 'Inter', sans-serif;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .toc-list a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.15s;
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+  .toc-list a:hover { color: var(--accent); }
+
+  .toc-num {
+    width: 32px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .toc-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  /* ── Main Content ── */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* ── Argument Block ── */
+  .argument {
+    margin: 56px 0 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .argument-header {
+    background: var(--navy);
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .argument-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .argument-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  /* ── Claim ── */
+  .claim {
+    padding: 24px 28px;
+    background: #0A2540;
+    color: #E0E8F0;
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .claim .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8EAFC4;
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  /* ── Evidence ── */
+  .evidence {
+    padding: 24px 28px;
+    background: var(--evidence-bg);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .evidence .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(34,81,255,0.08);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .evidence ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .evidence li {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 8px 0 8px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .evidence li:last-child { border-bottom: none; }
+
+  .evidence li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .evidence .source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* ── Logic ── */
+  .logic {
+    padding: 24px 28px;
+    background: var(--logic-bg);
+    border-left: 4px solid var(--logic-border);
+  }
+
+  .logic .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #92700C;
+    background: rgba(212,160,23,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .logic p {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .logic p:last-child { margin-bottom: 0; }
+
+  /* ── Verdict / Therefore ── */
+  .verdict {
+    padding: 20px 28px;
+    background: var(--verdict-bg);
+    border-left: 4px solid var(--verdict-border);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #166534;
+  }
+
+  .verdict .tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #166534;
+    background: rgba(34,197,94,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+
+  /* ── Chain connector ── */
+  .chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+
+  .chain-line {
+    width: 2px;
+    height: 32px;
+    background: var(--border-light);
+  }
+
+  .chain-arrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0 16px;
+  }
+
+  /* ── Meta argument (overarching) ── */
+  .meta-argument {
+    margin: 64px 0 0;
+    padding: 40px 36px;
+    background: var(--navy);
+    border-radius: 8px;
+    color: #E0E8F0;
+  }
+
+  .meta-argument h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .meta-argument p {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #B0C4D8;
+    margin-bottom: 16px;
+  }
+
+  .meta-argument p:last-child { margin-bottom: 0; }
+
+  .meta-argument strong { color: #fff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .cover { padding: 60px 24px; }
+    .content, .legend, .toc { padding-left: 20px; padding-right: 20px; }
+    .legend-grid { grid-template-columns: 1fr; }
+    .argument-header { flex-direction: column; gap: 6px; }
+    .claim, .evidence, .logic, .verdict { padding: 20px; }
+  }
+
+  @media print {
+    .cover { min-height: auto; padding: 40px; break-after: page; }
+    .argument { break-inside: avoid; }
+  }
+
+  /* ── Side Nav ── */
+  .side-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100vh;
+    background: #FAFBFD;
+    border-left: 1px solid var(--border-light);
+    padding: 28px 20px;
+    overflow-y: auto;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+  }
+
+  .side-nav.visible { transform: translateX(0); opacity: 1; }
+  .side-nav::-webkit-scrollbar { width: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+
+  .side-nav-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .side-nav ul { list-style: none; }
+  .side-nav li { margin-bottom: 2px; }
+
+  .side-nav a {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .side-nav a:hover { color: var(--text); background: rgba(0,0,0,0.03); }
+  .side-nav a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: rgba(34,81,255,0.05); }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 200;
+    transition: width 0.1s ease-out;
+    width: 0%;
+  }
+
+  @media (min-width: 1200px) {
+    body.nav-open .content,
+    body.nav-open .legend,
+    body.nav-open .toc {
+      max-width: 720px;
+      margin-right: calc(260px + ((100vw - 260px - 720px) / 2));
+      margin-left: calc((100vw - 260px - 720px) / 2);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .side-nav { display: none; }
+    .progress-bar { display: none; }
+  }
+
+  @media print {
+    .side-nav { display: none !important; }
+    .progress-bar { display: none !important; }
+  }
+
+  /* ── Back to home (landing page) ── */
+  .home-back {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(5, 28, 44, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: 0.04em;
+    transition: background 0.18s ease;
+  }
+  .home-back:hover { background: rgba(5,28,44,0.95); color: rgba(255,255,255,1); }
+  .home-back-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .home-back:hover .home-back-arrow { transform: translateX(-3px); }
+  @media print { .home-back { display: none !important; } }
+
+  /* ── Responsive media safety net (prevent overflow on tablet/mobile) ── */
+  img { max-width: 100%; height: auto; }
+  .chart, .exhibit, .exhibit-image-wrap, .chain { max-width: 100%; }
+
+  /* ── Sections pill (touch-only navigation) ── */
+  .sections-pill {
+    display: none;
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1001;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: rgba(5, 28, 44, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-pill-icon {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sections-pill-icon span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1px;
+  }
+  .sections-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    background: rgba(5, 28, 44, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .sections-overlay.visible { opacity: 1; pointer-events: auto; }
+  .sections-overlay-inner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 16px 16px 0 0;
+    padding: 24px 24px 32px;
+    max-height: 78vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .sections-overlay.visible .sections-overlay-inner { transform: translateY(0); }
+  .sections-overlay h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted, #888);
+    margin: 0 0 14px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light, #E5E7EB);
+  }
+  .sections-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--text-muted, #888);
+    cursor: pointer;
+    padding: 4px 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-overlay-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sections-overlay-list li { margin: 0; }
+  .sections-overlay-list a {
+    display: block;
+    padding: 13px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text, #1A1A1A);
+    text-decoration: none;
+    border-radius: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .sections-overlay-list li:last-child a { border-bottom: none; }
+  .sections-overlay-list a:active { background: rgba(34, 81, 255, 0.08); }
+  @media (hover: none) and (pointer: coarse) {
+    .sections-pill { display: inline-flex; }
+  }
+  @media print {
+    .sections-pill, .sections-overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="home-back" href="index.html"><span class="home-back-arrow">←</span>The Oracle Thesis</a>
+
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-lines">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1>Argument<br>Architecture</h1>
+    <hr class="cover-rule">
+    <p class="cover-subtitle">
+      The Claims, Evidence, and Logic of Thesis I &mdash;<br>
+      The Architecture of Intelligence
+    </p>
+  </div>
+  <div class="cover-bottom-rule"></div>
+</div>
+
+<!-- ═══════════ LEGEND ═══════════ -->
+<div class="legend">
+  <h2>How to Read This Document</h2>
+  <hr class="legend-rule">
+  <p>This document disassembles Thesis I into its argumentative skeleton. Each numbered block represents a single constructed claim. For every claim, you will see the specific evidence marshaled in its support, followed by the explicit logical reasoning that explains <em>why</em> the evidence actually proves the claim. The structure is designed to be read sequentially &mdash; later arguments build on earlier ones.</p>
+
+  <div class="legend-grid">
+    <div class="legend-item">
+      <div class="legend-swatch claim"></div>
+      <div class="legend-label">
+        <strong>Claim</strong>
+        <span>The specific assertion being made. What the thesis asks you to believe.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch evidence"></div>
+      <div class="legend-label">
+        <strong>Evidence</strong>
+        <span>The data, facts, and observations cited in support. What is actually observed.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch logic"></div>
+      <div class="legend-label">
+        <strong>Reasoning</strong>
+        <span>The logical bridge connecting evidence to claim. Why the evidence constitutes proof.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch verdict"></div>
+      <div class="legend-label">
+        <strong>Therefore</strong>
+        <span>The implication that carries forward to subsequent arguments.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOC ═══════════ -->
+<nav class="toc" id="toc-page">
+  <h2>Arguments</h2>
+  <hr class="toc-rule">
+  <ul class="toc-list">
+    <li><a href="#arg-1"><span class="toc-num">1</span><span class="toc-title">LLM capability is a direct function of compute invested</span></a></li>
+    <li><a href="#arg-2"><span class="toc-num">2</span><span class="toc-title">Training a frontier model requires industrial-scale compute infrastructure</span></a></li>
+    <li><a href="#arg-3"><span class="toc-num">3</span><span class="toc-title">The transformer architecture made GPU-driven scaling the path to capability</span></a></li>
+    <li><a href="#arg-4"><span class="toc-num">4</span><span class="toc-title">Scaling laws are an empirical fact &mdash; more compute predictably yields more capability</span></a></li>
+    <li><a href="#arg-5"><span class="toc-num">5</span><span class="toc-title">ChatGPT proved that AI capability converts into commercial and strategic value</span></a></li>
+    <li><a href="#arg-6"><span class="toc-num">6</span><span class="toc-title">The arms race is structurally compelled, not speculative</span></a></li>
+    <li><a href="#arg-7"><span class="toc-num">7</span><span class="toc-title">Training cost per frontier model is escalating by orders of magnitude</span></a></li>
+    <li><a href="#arg-8"><span class="toc-num">8</span><span class="toc-title">Reinforcement learning adds a second multiplicative dimension to training compute</span></a></li>
+    <li><a href="#arg-9"><span class="toc-num">9</span><span class="toc-title">Five structural drivers ensure training demand grows exponentially</span></a></li>
+    <li><a href="#arg-10"><span class="toc-num">10</span><span class="toc-title">Measured capability gains validate the scaling investment at every generation</span></a></li>
+    <li><a href="#arg-11"><span class="toc-num">11</span><span class="toc-title">The pursuit of AGI guarantees continued compute scaling regardless of timeline</span></a></li>
+    <li><a href="#arg-12"><span class="toc-num">12</span><span class="toc-title">Training demand is self-reinforcing &mdash; the economic loop has no off-ramp</span></a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ CONTENT ═══════════ -->
+<div class="content">
+
+<!-- ──────── ARGUMENT 1 ──────── -->
+<div class="argument" id="arg-1">
+  <div class="argument-header">
+    <span class="argument-num">Argument 1</span>
+    <span class="argument-title">LLM capability is a direct function of compute invested</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Every large language model is the product of an immense, resource-intensive computational process. The capability of a model &mdash; its ability to reason, generate, and understand &mdash; is a direct consequence of the billions of parameters precisely tuned through trillions of training operations. More capable models require more compute, by necessity.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>An LLM is a mathematical function defined by billions of parameters (dials). GPT-5 is widely reported to have over a trillion. Each dial must be precisely set; random settings produce gibberish.</li>
+      <li>The model converts tokens into high-dimensional vectors (embeddings), where meaning is encoded as geometry &mdash; distances and directions between vectors capture relationships between concepts.</li>
+      <li>Every output emerges from a single repeated operation: predict the next token, append it, predict again. Each prediction requires a forward pass through the entire model structure.</li>
+      <li>The volume of data is enormous, the number of parameters is enormous, and the computational effort to shape those parameters is, by necessity, enormous.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The argument establishes a <em>necessary</em> relationship, not a contingent one. The capability of an LLM is not a feature that can be added cheaply on top of a simple system. It is an emergent property of the precise configuration of billions of parameters, which can only be achieved through a massive computational process. The richer and more precise the geometric representation of language (the embedding space), the more capable the model &mdash; and richer geometry requires more parameters, which requires more compute to tune. This is not a design choice that could have gone differently. It is a consequence of what these systems are.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    AI capability and compute investment are inseparable. There is no path to more capable models that does not require more compute. The infrastructure powering that compute is not auxiliary to the AI industry &mdash; it is the AI industry.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 2 ──────── -->
+<div class="argument" id="arg-2">
+  <div class="argument-header">
+    <span class="argument-num">Argument 2</span>
+    <span class="argument-title">Training a frontier model requires industrial-scale compute infrastructure</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Training a frontier LLM is not a software task that can be run on commodity hardware. It is an industrial operation requiring thousands of GPUs networked into a training cluster, running continuously for weeks or months, consuming power equivalent to a small city. The physical demands are enormous and growing.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Each training step requires two full passes through a structure of hundreds of billions of mathematical operations (forward pass + backpropagation), repeated trillions of times.</li>
+      <li>GPT-3 (175B parameters, 300B tokens) required ~3.6 &times; 10&sup2;&sup3; floating-point operations. A person doing one operation per second would need over eleven quadrillion years. A modern laptop CPU would take over a hundred thousand years.</li>
+      <li>Training clusters consist of thousands of GPUs networked together, executing an uninterrupted campaign of computation running 24/7 for weeks or months.</li>
+      <li>Training runs cannot be casually paused. GPUs must remain continuously operational and tightly synchronized. Even a meaningful number of GPU failures mid-run can set the process back days or force a restart from a checkpoint.</li>
+      <li>GPT-3&rsquo;s training run consumed millions of dollars in compute alone &mdash; and GPT-3 is not even close to the current frontier.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The scale of computation is not an engineering choice &mdash; it is dictated by the mathematics. A forward pass through a trillion-parameter model is a fixed cost per training step. Backpropagation doubles it. Trillions of steps multiply it. No algorithmic shortcut eliminates the fundamental requirement: you must traverse the entire model, in both directions, trillions of times. GPUs became the defining hardware of the AI era because they can execute hundreds of trillions of operations per second in parallel &mdash; yet even thousands of them, working together for months, barely suffice for a single frontier training run. The physical infrastructure (power, cooling, networking, facility) is not overhead. It is the prerequisite.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Training a frontier model is an industrial process that requires purpose-built physical infrastructure at enormous scale. The data center is not a back-office utility &mdash; it is the factory floor of the AI economy.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 3 ──────── -->
+<div class="argument" id="arg-3">
+  <div class="argument-header">
+    <span class="argument-num">Argument 3</span>
+    <span class="argument-title">The transformer architecture made GPU-driven scaling the path to capability</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The transformer architecture, introduced in 2017, resolved the fundamental tension in AI &mdash; that models capable of understanding full context were too slow to train at scale. By processing all tokens in parallel through the attention mechanism, transformers converted the problem into massive matrix multiplications &mdash; precisely what GPUs are designed to do. This alignment was not coincidental. It is the reason this breakthrough scaled.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Pre-transformer approaches faced a fundamental tension: RNNs could see context but processed sequentially (impossible to parallelize); CNNs could parallelize but only captured local patterns.</li>
+      <li>The 2017 paper &ldquo;Attention Is All You Need&rdquo; introduced the transformer, which computes attention scores between every pair of tokens simultaneously &mdash; across the entire sequence, in parallel.</li>
+      <li>The attention mechanism converts language processing into massive matrix multiplications, which is precisely what GPU architectures are optimized for.</li>
+      <li>Purpose-built accelerators &mdash; Google TPUs, AWS Trainium and Inferentia, and a growing class of custom ASICs &mdash; have emerged around the same parallel matrix workload, but GPUs remain the dominant, most broadly programmable, and most widely deployed hardware across labs, clouds, and enterprises for both training and inference.</li>
+      <li>Every major LLM since &mdash; GPT, Claude, Gemini, Llama, Grok &mdash; is built on the transformer architecture.</li>
+      <li>The architectural insight enabled training models with hundreds of billions of parameters on trillions of tokens in weeks rather than decades.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The transformer&rsquo;s significance is not that it invented attention or backpropagation &mdash; both predate it. Its significance is that it provided an architecture where both operations could be executed with extraordinary parallelism. Previous architectures had a fundamental ceiling: sequential processing meant you could not throw more hardware at the problem and expect proportional speedup. The transformer removed that ceiling. By converting the core computation into parallel matrix operations, it made the problem <em>hardware-solvable</em> &mdash; and GPUs were the hardware that solved it. This alignment between the mathematical structure of the transformer and the physical architecture of GPUs is the single most important enabling condition for everything that followed.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The transformer architecture locked in GPUs as the defining hardware of the AI era. Every advance in AI capability since 2017 has been built on this foundation, and every future advance will require more of the same: more GPUs, more parallel computation, more infrastructure.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 4 ──────── -->
+<div class="argument" id="arg-4">
+  <div class="argument-header">
+    <span class="argument-num">Argument 4</span>
+    <span class="argument-title">Scaling laws are an empirical fact &mdash; more compute predictably yields more capability</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The relationship between compute investment and model capability is not a hope or a theory. It is an empirically validated law: model performance improves predictably and smoothly as you increase parameter count, training data, and compute budget. This has held consistently across multiple labs, model generations, and training paradigms.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>OpenAI&rsquo;s January 2020 paper &ldquo;Scaling Laws for Neural Language Models&rdquo; demonstrated with rigorous empirical evidence that performance improves predictably with three variables: parameters, data, and compute.</li>
+      <li>Capabilities that did not exist at one scale &mdash; summarization, reasoning, code generation, multilingual fluency &mdash; emerged at the next. This was discovered empirically.</li>
+      <li>The scaling laws paper gave the field an explicit roadmap: if you want a more capable model, spend more on compute.</li>
+      <li>Amodei (Feb 2026): &ldquo;I don&rsquo;t see issues with scaling laws continuing.&rdquo; Hassabis (Dec 2025): &ldquo;The scaling of the current systems, we must push that to the maximum.&rdquo; Altman (Apr 2024): &ldquo;We are not near the top of this curve.&rdquo;</li>
+      <li>Training compute has grown at ~4.4&times; per year since 2010. Each generation of model confirms the relationship still holds.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Scaling laws transform AI from a research gamble into an engineering problem. When you know, with empirical certainty, that more compute produces better results, the decision framework becomes straightforward: invest in compute. The fact that this relationship has survived across multiple labs working independently, multiple model architectures, and the addition of entirely new training paradigms (reinforcement learning) makes it one of the most robust empirical findings in modern technology. It has been tested and confirmed at every scale from millions to trillions of parameters. The CEOs of the three leading frontier labs &mdash; OpenAI, Anthropic, Google DeepMind &mdash; all state publicly that they see no evidence of the relationship breaking down.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Scaling laws provide the scientific foundation for the entire compute infrastructure thesis. As long as they hold &mdash; and all evidence indicates they do &mdash; the incentive to invest in more compute is absolute, because it is the proven path to more capable AI.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 5 ──────── -->
+<div class="argument" id="arg-5">
+  <div class="argument-header">
+    <span class="argument-num">Argument 5</span>
+    <span class="argument-title">ChatGPT proved that AI capability converts into commercial and strategic value</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    ChatGPT was not a scientific breakthrough. It was the proof of concept &mdash; the moment five years of transformer scaling, GPU-driven training, and empirically validated scaling laws became visible to the world and demonstrated that AI capability converts directly into massive commercial and strategic value.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>ChatGPT reached 1 million users in 5 days and 100 million in 2 months &mdash; the fastest-growing consumer application in history.</li>
+      <li>Every component of ChatGPT had been published openly: the 2017 transformer paper, GPT (2018), GPT-2 (2019), GPT-3 (2020), the scaling laws paper (2020). The technology was hiding in plain sight for five years.</li>
+      <li>The entire progression from GPT to GPT-2 to GPT-3 to ChatGPT followed the scaling laws: each increase in scale produced qualitatively better capabilities (summarization, reasoning, code generation, multilingual fluency).</li>
+      <li>ChatGPT demonstrated that a transformer-based model, trained at enormous scale, fine-tuned for conversation, and released for public use, could perform tasks across virtually every domain of human knowledge.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>ChatGPT&rsquo;s importance is not technical but economic and strategic. It established two conditions simultaneously: (1) that transformer-based models trained at scale produce capability with genuine commercial value, and (2) that this value can be captured at massive scale in a consumer and enterprise market. Once both conditions hold, the economic logic becomes inescapable for every technology company, sovereign government, and institutional capital allocator. The speed of adoption &mdash; faster than any technology product in history &mdash; eliminated any remaining doubt about the demand side. The question was no longer <em>whether</em> AI capability would be valued, but <em>how much</em> compute would be needed to supply it.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    ChatGPT converted scaling laws from a scientific observation into a commercial imperative. It proved that compute invested in training produces models people will pay for at scale, triggering the largest capital reallocation in technology history.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 6 ──────── -->
+<div class="argument" id="arg-6">
+  <div class="argument-header">
+    <span class="argument-num">Argument 6</span>
+    <span class="argument-title">The arms race is structurally compelled, not speculative</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The response to ChatGPT constituted the largest and most rapid reallocation of capital in technology history &mdash; not as a burst of speculative enthusiasm, but as the formation of a durable industrial structure with self-reinforcing economic logic. Every participant&rsquo;s investment raises the floor that every other participant must meet.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Microsoft extended its OpenAI investment past $13 billion and wove the models into Azure, Bing, and Microsoft 365, with continued participation in subsequent OpenAI rounds. Google merged DeepMind with Google Brain in April 2023 and began reorienting the entire company around AI-first infrastructure, from Gemini to custom TPUs. These are capex tied to core revenue engines.</li>
+      <li>Amazon committed an initial $8 billion to Anthropic to anchor a frontier-model relationship for AWS, and in April 2026 agreed to invest up to another $25 billion alongside a $100 billion ten-year AWS commitment from Anthropic. Amazon separately anchored OpenAI&rsquo;s April 2026 $122 billion round with a $50 billion investment &mdash; placing Amazon across both frontier labs at unprecedented scale.</li>
+      <li>By April 2026, OpenAI had closed a $122B round at an $852B post-money valuation (Amazon $50B, Nvidia $30B, SoftBank $30B). Anthropic raised $30B in February 2026 at a $380B valuation and was fielding mid-April offers implying a valuation near $800B, on an annualized revenue run-rate above $19B. The Stargate Project &mdash; $500B, 10 GW &mdash; had moved from announcement to partial execution, with a flagship campus in Abilene, Texas and additional U.S. and international sites underway.</li>
+      <li>Sovereign wealth funds and national governments entered alongside corporate capital, reflecting the strategic dimension: falling behind in AI is a national security risk.</li>
+      <li>The competitive logic is self-reinforcing: scaling laws guarantee returns to compute, competitive pressure guarantees investment, and each investment raises the bar for all competitors.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The defining characteristic of this capital formation is that it is structurally compelled, not discretionary. Scaling laws established an empirical fact (more compute = better models). ChatGPT proved that capability = commercial value. Once both conditions hold, every major participant faces the same inescapable logic: falling behind in AI compute infrastructure is not a missed opportunity but an existential competitive risk. This is true whether the entity is a corporation defending market position or a nation-state securing economic and military advantage. No single actor can rationally choose to stop, because stopping means falling behind. The capital commitments are not bets on a trend. They are self-reinforcing obligations created by competitive necessity.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The AI infrastructure buildout is not a speculative cycle. It is a structurally compelled industrial formation where each participant&rsquo;s investment compels further investment from every competitor. This dynamic explains why spending has grown from millions to billions to hundreds of billions, and why the trajectory points toward trillions.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 7 ──────── -->
+<div class="argument" id="arg-7">
+  <div class="argument-header">
+    <span class="argument-num">Argument 7</span>
+    <span class="argument-title">Training cost per frontier model is escalating by orders of magnitude</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The compute required to train frontier models has increased by roughly four orders of magnitude every five years. Training cost per model is escalating 10&ndash;30&times; per generation, from ~$100 million to $1 billion to $5&ndash;10 billion, with $100 billion clusters in planning. This is not projection. It is observed trajectory.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Epoch AI data: training compute for frontier models growing at ~4.4&times; per year since 2010, meaning ~10,000&times; more compute every five years.</li>
+      <li>Amodei (Nov 2024, Lex Fridman): &ldquo;Today&rsquo;s models cost of order $100 million. Models in training now are closer to $1 billion. In 2025&ndash;2026, we&rsquo;ll get to $5 or $10 billion.&rdquo;</li>
+      <li>Amodei (Feb 2026, Dwarkesh Patel): By 2027, frontier labs will have ambitions to build $100 billion training clusters.</li>
+      <li>OpenAI committed to $600 billion in compute spending by 2030, with revenue projections of $280 billion annually to justify it.</li>
+      <li>Training run durations growing at ~1.26&times; per year, meaning the majority of compute scaling comes from larger clusters (more GPUs in parallel), not longer runs.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Each order-of-magnitude jump in training compute is not absorbed by any single lever. Each new GPU generation delivers meaningful per-chip throughput gains, and software efficiency improvements &mdash; better kernels, optimized attention implementations, mixed precision, improved parallelism strategies &mdash; compound on top. But these gains fall well short of the compute growth rate the frontier demands. The residual has to come from more GPUs and, to a lesser extent, longer runs, and the data shows scaling has been predominantly horizontal: assembling ever-larger clusters rather than running longer. Each generation of frontier model therefore requires <em>multiples more GPUs</em>, deployed in a physically larger installation, with proportional power, cooling, networking, and facility capacity. The cost escalation is not a speculation about what might be needed. It is a description of what Epoch AI has measured, what the lab CEOs have stated publicly under their own names, and what the financial commitments already reflect.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The infrastructure required for frontier training is growing by orders of magnitude per generation. Each new model demands a physically larger, more power-hungry, more expensive installation. This is the engine driving the multi-hundred-billion-dollar data center buildout.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 8 ──────── -->
+<div class="argument" id="arg-8">
+  <div class="argument-header">
+    <span class="argument-num">Argument 8</span>
+    <span class="argument-title">Reinforcement learning adds a second multiplicative dimension to training compute</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The original scaling paradigm (larger pre-training runs) has been augmented by reinforcement learning applied to chain-of-thought reasoning. RL does not replace pre-training &mdash; it is added on top of it, compounding total training compute. This is an entirely new frontier of compute demand.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>OpenAI&rsquo;s o1/o3 reasoning models, Anthropic&rsquo;s extended thinking, and Google DeepMind&rsquo;s reasoning models all use RL post-training on top of large-scale pre-training.</li>
+      <li>Amodei (Jan 2025, DeepSeek essay): &ldquo;From 2020&ndash;2023, the main thing being scaled was pretrained models. In 2024, reinforcement learning to train models to generate chains of thought has become a new focus of scaling.&rdquo;</li>
+      <li>Sergey Brin (Google I/O, May 2025): DeepMind&rsquo;s AlphaGo work showed that RL combined with search could achieve what would take &ldquo;5,000 times as much pre-training to match.&rdquo; Applied to language models: &ldquo;We&rsquo;re just at the tip of the iceberg.&rdquo;</li>
+      <li>A frontier model now requires a large-scale pre-training run AND a large-scale RL post-training run. Both consume enormous compute. Total training compute per model has acquired a second multiplicative dimension.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Before 2024, the primary scaling dimension was pre-training: more data, more parameters, more compute on the forward/backward pass. RL post-training introduces a fundamentally different type of computation &mdash; the model generating its own reasoning traces, evaluating their quality, and refining its approach &mdash; that runs <em>in addition to</em> pre-training. This is not a more efficient replacement. It is a second, independent axis of compute demand that multiplies the first. Brin&rsquo;s framing is instructive: if RL can achieve results that would require 5,000&times; more pre-training, the implication is not that RL is cheap but that the <em>combined</em> value (pre-training + RL) justifies enormous additional investment. Each lab is now scaling along two axes simultaneously.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Training compute demand now grows along two independent axes: pre-training scale and RL post-training scale. The total compute requirement per frontier model is multiplicative, not additive. This structural shift ensures training demand continues to compound even if any single axis were to slow.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 9 ──────── -->
+<div class="argument" id="arg-9">
+  <div class="argument-header">
+    <span class="argument-num">Argument 9</span>
+    <span class="argument-title">Five structural drivers ensure training demand grows exponentially</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Beyond the two primary scaling axes (pre-training and RL), five additional structural drivers ensure that training compute demand continues to grow exponentially: multi-modal training, longer context, synthetic data loops, multiple simultaneous runs, and the sheer volume of experimental compute that dwarfs the final published training runs.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Multi-modal training: each new modality (text, images, video, audio, code, scientific data) requires additional compute. Gemini 3 is natively multi-modal. GPT-5 unified reasoning and non-reasoning. The surface area of training is expanding.</li>
+      <li>Longer context and memory: models are being trained with context windows up to 1M+ tokens. Training on long-context data requires proportionally more compute per training example.</li>
+      <li>Synthetic data and self-improvement: labs train models on data generated by other AI models. OpenAI used o1 to generate synthetic data for GPT-5. Google DeepMind&rsquo;s AlphaEvolve uses AI to discover better algorithms. These recursive loops multiply compute.</li>
+      <li>Multiple simultaneous training runs: Epoch AI found that the majority of OpenAI&rsquo;s $5 billion in 2024 R&amp;D compute went to experimental and unreleased models, not to final training runs of published models.</li>
+      <li>The experimental compute &mdash; hundreds of smaller runs to find the right architecture and recipe &mdash; may exceed the final training run itself.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Each of these five drivers operates independently and compounds with the others. Multi-modal training expands the <em>breadth</em> of what must be learned. Longer context expands the <em>depth</em> of each training example. Synthetic data creates recursive loops where the output of one training run becomes the input to the next. And the distinction between &ldquo;published&rdquo; and &ldquo;experimental&rdquo; compute is critical: the visible models (GPT-5, Claude 4, Gemini 3) are the tip of an iceberg. The labs are running hundreds of experimental training runs simultaneously, each consuming significant compute, to find the right recipe for the next generation. The total training compute consumed by a frontier lab in a year is far larger than the compute consumed by its published models.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Training compute demand is driven by at least seven independent, compounding forces (pre-training scale, RL scale, multi-modality, context length, synthetic data, experimental runs, and competitive pressure). Any analysis that considers only the final training run of a published model dramatically underestimates total training compute demand.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 10 ──────── -->
+<div class="argument" id="arg-10">
+  <div class="argument-header">
+    <span class="argument-num">Argument 10</span>
+    <span class="argument-title">Measured capability gains validate the scaling investment at every generation</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The scaling has delivered. Measured, documented capability improvements across reasoning, coding, context handling, and domain knowledge confirm that each generation of increased compute investment produces qualitatively better models. The progress is not incremental &mdash; it is a sustained, accelerating expansion of what AI can do.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Epoch AI Capabilities Index: scores rose from ~103 (early 2023) to over 155 (late 2025) across a standardized battery of reasoning, knowledge, math, coding, and language evaluations.</li>
+      <li>GPT-4 (Mar 2023): 90th percentile on the bar exam, strong performance on graduate-level science, reasoning capabilities GPT-3.5 could not approach.</li>
+      <li>Release cadence accelerated from years to months. By early 2026: GPT-5, Gemini 3 Pro, Claude 4, o3, Grok &mdash; each with measurable improvements.</li>
+      <li>Capabilities compound: longer context enables more complex reasoning; better reasoning enables more reliable code generation; better code enables autonomous tool use. Each generation opens use cases that were impossible for the prior one.</li>
+      <li>No single lab has maintained a durable lead &mdash; each new release is met within months by a comparable release from another lab, confirming the competitive dynamic drives continued scaling.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The skeptical objection to the scaling thesis is that more compute might stop producing better models &mdash; that the relationship could plateau. The Epoch AI index directly refutes this by showing a consistent upward trajectory across every measured dimension, at every generation, from every frontier lab. The compounding nature of capabilities is especially significant: improvements in one dimension (context length) unlock improvements in others (reasoning, code generation, tool use), creating a multiplicative effect where the combined capability of a new model far exceeds the sum of its individual improvements. The competitive dynamic ensures this is not one lab&rsquo;s lucky streak &mdash; all labs are climbing the same capability curve independently.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The empirical record validates the scaling investment at every generation. More compute has produced measurably more capable models, consistently, across all major labs. This closes the loop: scaling laws predict improvement, and benchmarks confirm it.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 11 ──────── -->
+<div class="argument" id="arg-11">
+  <div class="argument-header">
+    <span class="argument-num">Argument 11</span>
+    <span class="argument-title">The pursuit of AGI guarantees continued compute scaling regardless of timeline</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Every frontier lab is oriented toward AGI and superintelligence. Whether AGI is achieved in five years, fifteen, or at all is irrelevant to compute demand &mdash; because the labs do not need to achieve AGI for their compute requirements to continue growing. They need only to continue doing what has worked: scaling up compute, which produces measurably better models every time.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>OpenAI&rsquo;s stated mission: build AGI that benefits humanity. Anthropic&rsquo;s founding thesis: ensure increasingly powerful AI remains safe as it approaches and exceeds human capability. Google DeepMind&rsquo;s leadership: AGI timelines measured in years.</li>
+      <li>Amodei (Feb 2026): &ldquo;Making AI that is smarter than almost all humans at almost all things will require millions of chips, tens of billions of dollars, and is most likely to happen in 2026&ndash;2027.&rdquo;</li>
+      <li>Hassabis (Dec 2025): &ldquo;The scaling of the current systems, we must push that to the maximum, because at the minimum, it will be a key component of the final AGI system. It could be the entirety of the AGI system.&rdquo;</li>
+      <li>Altman (Aug 2025): &ldquo;You should expect OpenAI to spend trillions of dollars on data center construction in the not very distant future.&rdquo;</li>
+      <li>Today&rsquo;s frontier models are remarkably capable but not AGI &mdash; they can draft legal arguments but cannot practice law, can write code but cannot architect novel systems from vague requirements. The gap between current capability and AGI ensures continued investment.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The argument is deliberately timeline-agnostic. It does not require you to believe AGI will arrive in 2027, or ever. It requires only two observations: (1) the frontier labs are pursuing AGI as their explicit objective, with the capital to act on that pursuit, and (2) the <em>process</em> of pursuing AGI &mdash; training larger models with more compute &mdash; produces commercially valuable models at every intermediate step. This means compute demand grows regardless of whether the ultimate goal is achieved. If AGI arrives in 2027, compute demand explodes. If AGI remains elusive, the labs still invest in the next generation because each generation produces better models that drive more revenue. The destination matters for civilization. It does not matter for compute demand. The journey is sufficient.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The pursuit of AGI is a one-way ratchet on compute demand. Whether AGI is near or far, the process of pursuing it requires ever-larger compute investments &mdash; and produces commercially valuable output at every step along the way.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 12 ──────── -->
+<div class="argument" id="arg-12">
+  <div class="argument-header">
+    <span class="argument-num">Argument 12</span>
+    <span class="argument-title">Training demand is self-reinforcing &mdash; the economic loop has no off-ramp</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Training demand is insatiable because the economics are self-reinforcing: better models generate more revenue, more revenue justifies larger training runs, larger training runs produce better models. The competitive dynamics ensure no lab can slow down without ceding capability leadership. The loop has no natural exit.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Altman (Aug 2025): &ldquo;If we didn&rsquo;t pay for training, we&rsquo;d be a very profitable company.&rdquo; Training is the investment; inference is the business. But inference quality depends on training quality.</li>
+      <li>Amodei (Feb 2026): Anthropic revenue growing 10&times; per year &mdash; $0 to $100M (2023), $100M to $1B (2024), $1B to $9&ndash;10B (2025). Revenue of this magnitude justifies proportional training investment.</li>
+      <li>Altman described OpenAI&rsquo;s posture as &ldquo;calculated paranoia&rdquo; &mdash; every competitive release triggers a &ldquo;code red&rdquo; that accelerates the next training run.</li>
+      <li>The competitive equilibrium: everyone keeps scaling. A lab that stops scaling training falls behind on capability, which means falling behind on revenue, which means falling behind on the ability to fund the next run.</li>
+      <li>OpenAI: 3&times; annual revenue growth. Anthropic: 10&times;. These trajectories validate the investment thesis at each generation and fund the next escalation.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This is the final synthesis of Arguments 1&ndash;11. The self-reinforcing loop operates at three levels simultaneously. <em>Technically</em>: scaling laws guarantee that more compute produces better models. <em>Commercially</em>: better models produce more revenue (validated by 3&ndash;10&times; annual growth at frontier labs). <em>Competitively</em>: each lab&rsquo;s improvement raises the bar for all others, and falling behind on capability means falling behind on revenue, which means falling behind on the ability to invest. There is no rational exit: stopping is not &ldquo;being conservative&rdquo; but accepting decline. The arms race is not driven by optimism or hype. It is driven by the observed economics of a market where capability leadership produces extraordinary revenue, and capability leadership requires ever-larger compute investment.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Training demand is structurally insatiable. The technical, commercial, and competitive forces all point in the same direction and reinforce each other. This is the foundation on which everything else &mdash; inference demand, data center economics, and the infrastructure investment opportunity &mdash; is built.
+  </div>
+</div>
+
+
+<!-- ──────── META ARGUMENT ──────── -->
+<div class="meta-argument">
+  <h2>The Overarching Argument</h2>
+  <p>If you accept Arguments 1 through 12 in sequence, the composite thesis is this:</p>
+  <p><strong>AI capability is a direct function of compute</strong> (Argument 1), delivered through an industrial-scale training process (2) enabled by the transformer architecture&rsquo;s alignment with GPU hardware (3). <strong>Scaling laws are an empirical fact</strong> that provide the scientific roadmap: more compute, more capability, with no observed ceiling (4). <strong>ChatGPT proved this capability has massive commercial value</strong> (5), triggering <strong>a structurally compelled arms race</strong> where every participant&rsquo;s investment raises the floor for all others (6).</p>
+  <p><strong>Training costs are escalating by orders of magnitude per generation</strong> (Argument 7), amplified by reinforcement learning as a second multiplicative dimension (8) and five additional structural drivers that ensure exponential growth (9). <strong>The investment is validated at every step</strong>: measured capability gains confirm that scaling delivers (10). <strong>The pursuit of AGI guarantees continued scaling</strong> regardless of whether or when AGI arrives, because every intermediate step produces commercially valuable models (11). And <strong>the economic loop &mdash; better models, more revenue, larger training runs &mdash; has no natural off-ramp</strong> (12).</p>
+  <p>This is the architecture of intelligence: a system in which the technical, commercial, and competitive forces are all aligned, all self-reinforcing, and all demanding ever more compute. The demand is real, it is measured, it is growing, and it is the foundation on which the inference story, the data center economics, and the infrastructure investment opportunity are built.</p>
+</div>
+
+</div><!-- /content -->
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progress-bar"></div>
+
+<!-- Sticky Side Navigation -->
+<aside class="side-nav" id="side-nav">
+  <div class="side-nav-title">Arguments</div>
+  <ul>
+    <li><a href="#arg-1" data-target="arg-1">1. Capability = Compute</a></li>
+    <li><a href="#arg-2" data-target="arg-2">2. Industrial-Scale Training</a></li>
+    <li><a href="#arg-3" data-target="arg-3">3. Transformer + GPU Alignment</a></li>
+    <li><a href="#arg-4" data-target="arg-4">4. Scaling Laws Hold</a></li>
+    <li><a href="#arg-5" data-target="arg-5">5. ChatGPT Proof of Value</a></li>
+    <li><a href="#arg-6" data-target="arg-6">6. Compelled Arms Race</a></li>
+    <li><a href="#arg-7" data-target="arg-7">7. Cost Escalation 10&ndash;30&times;</a></li>
+    <li><a href="#arg-8" data-target="arg-8">8. RL: Second Scaling Axis</a></li>
+    <li><a href="#arg-9" data-target="arg-9">9. Five Structural Drivers</a></li>
+    <li><a href="#arg-10" data-target="arg-10">10. Benchmarks Validate</a></li>
+    <li><a href="#arg-11" data-target="arg-11">11. AGI Pursuit = Ratchet</a></li>
+    <li><a href="#arg-12" data-target="arg-12">12. Self-Reinforcing Loop</a></li>
+  </ul>
+</aside>
+
+<script>
+(function() {
+  const sideNav = document.getElementById('side-nav');
+  const progressBar = document.getElementById('progress-bar');
+  const navLinks = sideNav.querySelectorAll('a[data-target]');
+  const cover = document.querySelector('.cover');
+
+  const sectionIds = Array.from(navLinks).map(a => a.dataset.target);
+  const sectionEls = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  // ── Cursor-proximity nav (opens only when cursor approaches the right edge) ──
+  let isArmed = false;      // true once the user has scrolled past the cover
+  let isHovered = false;    // true when the cursor is near the right edge / over the nav
+  const HOVER_ZONE = 200;    // px from the right edge that triggers opening
+
+  function applyNavVisibility() {
+    if (isArmed && isHovered) {
+      sideNav.classList.add('visible');
+    } else {
+      sideNav.classList.remove('visible');
+    }
+  }
+
+  function checkNavVisibility() {
+    const coverBottom = cover.getBoundingClientRect().bottom;
+    isArmed = coverBottom < 0;
+    if (!isArmed) isHovered = false;
+    applyNavVisibility();
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isArmed) return;
+    const isOpen = sideNav.classList.contains('visible');
+    const threshold = isOpen
+      ? window.innerWidth - sideNav.offsetWidth
+      : window.innerWidth - HOVER_ZONE;
+    const shouldHover = e.clientX >= threshold;
+    if (shouldHover !== isHovered) {
+      isHovered = shouldHover;
+      applyNavVisibility();
+    }
+  });
+
+  document.addEventListener('mouseleave', function() {
+    if (isHovered) {
+      isHovered = false;
+      applyNavVisibility();
+    }
+  });
+
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  }
+
+  function updateActiveSection() {
+    const scrollPos = window.scrollY + 120;
+    let currentId = sectionIds[0];
+    for (const el of sectionEls) {
+      if (el.offsetTop <= scrollPos) currentId = el.id;
+    }
+    navLinks.forEach(link => {
+      if (link.dataset.target === currentId) {
+        link.classList.add('active');
+        const lr = link.getBoundingClientRect();
+        const nr = sideNav.getBoundingClientRect();
+        if (lr.top < nr.top + 60 || lr.bottom > nr.bottom - 20) {
+          link.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        checkNavVisibility();
+        updateProgress();
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.getElementById(this.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  checkNavVisibility();
+  updateProgress();
+  updateActiveSection();
+})();
+</script>
+
+
+<!-- Touch-only Sections pill -->
+<button class="sections-pill" id="sections-pill" aria-label="Open sections">
+  <span class="sections-pill-icon"><span></span><span></span><span></span></span>
+  Sections
+</button>
+<div class="sections-overlay" id="sections-overlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sections-overlay-inner">
+    <button class="sections-close" id="sections-close" aria-label="Close sections">&times;</button>
+    <h3>Sections</h3>
+    <ul class="sections-overlay-list" id="sections-overlay-list"></ul>
+  </div>
+</div>
+<script>
+(function() {
+  const pill = document.getElementById('sections-pill');
+  const overlay = document.getElementById('sections-overlay');
+  const overlayList = document.getElementById('sections-overlay-list');
+  const closeBtn = document.getElementById('sections-close');
+  const sideNav = document.getElementById('side-nav');
+  if (!pill || !overlay || !overlayList || !sideNav) return;
+
+  const sideLinks = sideNav.querySelectorAll('a[data-target]');
+  sideLinks.forEach(link => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + link.dataset.target;
+    a.dataset.target = link.dataset.target;
+    a.textContent = link.textContent.trim();
+    li.appendChild(a);
+    overlayList.appendChild(li);
+  });
+
+  function openOverlay() {
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeOverlay() {
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  pill.addEventListener('click', openOverlay);
+  closeBtn.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  overlayList.addEventListener('click', function(e) {
+    const a = e.target.closest('a[data-target]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.dataset.target);
+    if (target) {
+      closeOverlay();
+      setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 140);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && overlay.classList.contains('visible')) closeOverlay();
+  });
+})();
+</script>
+
+</body>
+</html>

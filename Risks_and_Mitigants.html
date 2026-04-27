@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risks &amp; Mitigants &mdash; The Skeptic's Case, Tested</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root {
+  --navy: #051C2C;
+  --navy-soft: #0C3048;
+  --accent: #2251FF;
+  --accent-soft: #7AA5FF;
+  --bg-warm: #FAFAF8;
+  --bg-panel: #FFFFFF;
+  --risk-bg: #F3F4F6;
+  --border-light: #E4E6EA;
+  --text: #1A1F2B;
+  --text-muted: #6B7380;
+  --text-dim: #8B93A0;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Lora', Georgia, 'Times New Roman', serif;
+  background: var(--bg-warm);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern", "liga", "onum";
+}
+
+body { font-size: 17px; line-height: 1.65; }
+
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 96px 48px 120px;
+}
+
+/* Cover */
+.cover {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 56px;
+}
+.cover h1 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 60px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--navy);
+  margin: 0 0 20px;
+}
+.cover-sub {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  max-width: 640px;
+  margin: 0 0 28px;
+}
+.cover-meta {
+  display: flex;
+  gap: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cover-meta strong {
+  color: var(--navy);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* Opening */
+.opening {
+  margin: 0 0 88px;
+  max-width: 780px;
+}
+.opening-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.opening h2 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  margin: 0 0 22px;
+}
+.opening p {
+  font-family: 'Lora', serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+  margin: 0;
+}
+
+/* Risk items */
+.item {
+  margin: 0 0 72px;
+  padding: 0;
+}
+.item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.item-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  flex: 0 0 auto;
+}
+.item-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--navy);
+  margin: 0;
+  flex: 1;
+}
+.risk-block {
+  background: var(--risk-bg);
+  border-left: 3px solid var(--text-dim);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-radius: 2px;
+}
+.risk-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.risk-body {
+  font-family: 'Lora', serif;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 0;
+  max-width: 720px;
+}
+.mitigant-block {
+  padding: 0 0 0 24px;
+  border-left: 3px solid var(--accent);
+}
+.mitigant-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.mitigant-body {
+  font-family: 'Lora', serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+  margin: 0;
+}
+.mitigant-body em {
+  font-style: italic;
+  color: var(--navy);
+}
+.mitigant-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mitigant-list li {
+  position: relative;
+  font-family: 'Lora', serif;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--text);
+  padding: 0 0 16px 22px;
+  margin: 0;
+}
+.mitigant-list li:last-child {
+  padding-bottom: 0;
+}
+.mitigant-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 8px;
+  height: 2px;
+  background: var(--accent);
+}
+.mitigant-list em {
+  font-style: italic;
+  color: var(--navy);
+}
+
+/* Closing */
+.closing {
+  margin-top: 96px;
+  background: var(--navy);
+  color: #F5F8FC;
+  padding: 48px 48px 52px;
+  border-radius: 6px;
+}
+.closing-kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  margin-bottom: 18px;
+}
+.closing p {
+  font-family: 'Lora', serif;
+  font-size: 19px;
+  line-height: 1.7;
+  color: #D6DFEA;
+  margin: 0;
+  max-width: 760px;
+}
+
+/* Footer */
+.footer {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-light);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+
+@media print {
+  .wrap { padding: 24px 0; max-width: none; }
+  .cover h1 { font-size: 44px; }
+  .item { page-break-inside: avoid; }
+  .closing { page-break-inside: avoid; }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 48px 24px; }
+  .cover h1 { font-size: 40px; }
+  .cover-sub { font-size: 17px; }
+  .cover-meta { flex-direction: column; gap: 8px; }
+  .item-head { flex-direction: column; gap: 6px; }
+  .item-title { font-size: 22px; }
+  .risk-block, .mitigant-block { padding-left: 16px; padding-right: 16px; }
+  .closing { padding: 32px 24px; }
+}
+  /* ── Back to home (landing page) ── */
+  .home-back {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(5, 28, 44, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: 0.04em;
+    transition: background 0.18s ease;
+  }
+  .home-back:hover { background: rgba(5,28,44,0.95); color: rgba(255,255,255,1); }
+  .home-back-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .home-back:hover .home-back-arrow { transform: translateX(-3px); }
+  @media print { .home-back { display: none !important; } }
+
+  /* ── Responsive media safety net (prevent overflow on tablet/mobile) ── */
+  img { max-width: 100%; height: auto; }
+  .chart, .exhibit, .exhibit-image-wrap, .chain { max-width: 100%; }
+</style>
+</head>
+<body>
+<a class="home-back" href="index.html"><span class="home-back-arrow">←</span>The Oracle Thesis</a>
+
+
+<main class="wrap">
+
+  <header class="cover">
+    <h1>Risks &amp; Mitigants</h1>
+    <p class="cover-sub">The skeptic's case &mdash; tested against the record.</p>
+    <div class="cover-meta">
+      <span><strong>Format</strong> Risks &middot; Mitigants</span>
+      <span><strong>Items</strong> 10 principal risks</span>
+      <span><strong>Anchor</strong> Five-thesis architecture</span>
+    </div>
+  </header>
+
+  <section class="opening" id="opening">
+    <div class="opening-kicker">How to read this section</div>
+    <h2>The skeptic has a list. We carry the same list.</h2>
+    <p>Every investment thesis carries a list of risks. We carry the same list as the skeptic. But every risk on that list rests on the same implicit assumption — that the demand for AI might not be what the thesis claims. On that question, the thesis does not require the reader to speculate. AI is here. That is training. That is inference. Five interlocking theses describe the demand architecture: an industry in which capability is a physical function of compute invested, scaling laws are an empirically validated roadmap, revenue growth at the frontier labs has compounded by orders of magnitude per year, and $553 billion in signed Oracle contracts rests on demand that operators across every layer of the stack describe, in their own words, as existential. What follows is the skeptic’s list — and the thesis-level answer that dispositively resolves each risk at its root.</p>
+  </section>
+
+  <section class="item" id="risk-01">
+  <div class="item-head">
+    <div class="item-n">01</div>
+    <h2 class="item-title">AI is hype. It adds no real value.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">The broader AI narrative is overblown. Productivity studies are inconclusive, use cases remain marketing demos, and enterprise deployments produce anecdotes rather than measurable P&amp;L impact. If AI fails to deliver, demand for the underlying compute evaporates and the entire infrastructure thesis collapses.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis I: ChatGPT reached one hundred million users in two months — the fastest consumer adoption in history. Anthropic has compounded revenue ten-fold per year, from zero to ten billion in three years. OpenAI: three-fold annual revenue growth. Hype does not produce those revenue curves.</li>
+      <li>Consulting research has measured the value directly. BCG’s Build for the Future study of 1,250 companies finds that AI-maturity leaders deliver 1.7× the revenue growth, 3.6× the three-year total shareholder return, and 2.7× the return on invested capital of laggards — and they are spending 120% more on AI than laggards, compounding the advantage with each cycle. Hype does not produce those spreads.</li>
+      <li>Operator confirmation: a Microsoft executive puts seventy-one percent of FY &#x27;26 capex as “justified with documented recurring revenue”; Databricks documents enterprise accounts scaling AI spend by an order of magnitude per year. The P&amp;L is already there.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-02">
+  <div class="item-head">
+    <div class="item-n">02</div>
+    <h2 class="item-title">LLMs are plateauing. Scaling is dead.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">GPT-5 was received as incremental. Critics argue the scaling laws are breaking down, marginal capability gains are shrinking, and each new generation justifies less of its own cost. If scaling has plateaued, further compute investment is value-destructive.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis I: scaling laws are an empirical fact, validated across multiple labs, multiple model generations, and multiple training paradigms. The three frontier-lab CEOs — Amodei, Hassabis, Altman — all state publicly that they see no evidence of the relationship breaking down.</li>
+      <li>Thesis I: the scaling frontier has *expanded*, not plateaued. RL post-training is a second multiplicative compute axis; multi-modality, longer context, synthetic data loops, and experimental compute each compound independently on top of pre-training.</li>
+      <li>Thesis I: the Epoch AI Capabilities Index rose from ~103 in early 2023 to over 155 by late 2025 across a standardized battery of reasoning, knowledge, math, and coding evaluations. Plateau claims are not supported by the measured data.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-03">
+  <div class="item-head">
+    <div class="item-n">03</div>
+    <h2 class="item-title">Open source and DeepSeek proved capability is cheap. There is no moat.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">DeepSeek R1, Llama 4, and successive open-weight releases have demonstrated that high-quality AI can be trained at a fraction of the cost of proprietary frontier labs. If capability is commoditizing, the infrastructure buildout is over-sized and the pricing power of the frontier labs collapses.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis I: the frontier is not static. Each capability tier raises the compute bar — the $100M → $1B → $10B → $100B training-cluster progression is observed trajectory, not aspiration. Cheaper reproductions arrive generations behind, not alongside.</li>
+      <li>Thesis I: AGI pursuit is timeline-agnostic and structurally sustained. Commoditization at one tier shifts capital to the next tier; it does not reduce aggregate compute demand.</li>
+      <li>Thesis II: inference demand is agnostic to who trained the model. Cheaper tokens *expand* aggregate inference compute by unlocking new workloads. DeepSeek lowering cost-per-token is Thesis II’s mechanism, not its refutation.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-04">
+  <div class="item-head">
+    <div class="item-n">04</div>
+    <h2 class="item-title">Enterprise AI is stuck in pilot purgatory.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">The skeptical narrative holds that most enterprise AI pilots stall before production, that generative AI remains a demo technology, and that enterprise inference demand will therefore fail to materialize at the scale the infrastructure buildout assumes.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis II: the agentic workflow inflection — not the pilot inflection — is what drives inference compute at scale. Per-task compute is growing by orders of magnitude as agents replace single-call inference, and enterprise deployments are converting into production, not stalling.</li>
+      <li>Consulting data runs directly against the pilot-purgatory narrative. McKinsey’s global survey of nearly 2,000 organizations shows AI adoption rising from 20% in 2017 to 88% in 2025, with generative AI usage alone moving from 33% to 79% in just two years. The share of companies deploying AI across three or more functions tripled from 17% to 51% since 2021. Inference workloads are multiplying within organizations, not stalling at the pilot gate.</li>
+      <li>Operator confirmation: the Databricks voice documents the ramp pilots are supposed to fail at — accounts moving from $200k–$1m to a projected $10–$20m in four years. The OpenAI partnerships voice projects enterprise AI adoption twenty percent → forty-to-fifty percent in twelve months. Pilot purgatory is a 2023 narrative, overtaken by 2026 data.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-05">
+  <div class="item-head">
+    <div class="item-n">05</div>
+    <h2 class="item-title">Customer concentration is existential.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">Oracle&#x27;s backlog is unusually concentrated in a small set of frontier labs — most visibly OpenAI. If any one counterparty renegotiates, consumes below plan, or fails, the revenue trajectory absorbs a step-change.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis I establishes that the AI arms race is structurally compelled, not speculative — scaling laws guarantee returns to compute, and the self-reinforcing loop has no off-ramp. Only counterparties with existential compute needs can credibly sign at gigawatt scale.</li>
+      <li>Thesis IV makes the implication concrete: $553 billion in signed backlog. Concentration reflects who can underwrite multi-year, multi-gigawatt capacity in a scarce market — not who is fragile inside it.</li>
+      <li>Operator confirmation: OpenAI alone contributed roughly thirteen points of Azure&#x27;s thirty-nine percent growth; an Anthropic executive frames the posture as a willingness to “make $100bn bets on compute to stay on the frontier.”</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-06">
+  <div class="item-head">
+    <div class="item-n">06</div>
+    <h2 class="item-title">The AI capex cycle is a bubble.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">Hyperscaler AI spending has outpaced documented monetization. If enterprise ramp falls behind the timelines being modeled, the capex cycle will correct, and providers holding contracted-but-unbuilt capacity absorb the reversal.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis I: scaling laws are an empirical fact; ChatGPT proved the commercial conversion; the revenue-funds-compute loop has no off-ramp — Anthropic has compounded 10× per year from zero to ten billion in three years.</li>
+      <li>Thesis IV: the Oracle backlog is one hundred percent contracted. A bubble requires buyers to walk away from signed, multi-year commitments in a market where replacement capacity carries three- to four-year lead times.</li>
+      <li>Operator confirmation: a Microsoft executive puts seventy-one percent of FY &#x27;26 capex as “justified with documented recurring revenue”; Databricks documents enterprise accounts moving from $200k–$1m in 2024 to a projected $10–$20m by 2026.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-07">
+  <div class="item-head">
+    <div class="item-n">07</div>
+    <h2 class="item-title">Execution risk on delivered capacity.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">Delivering the gigawatts under contract requires resolving power, cooling, silicon, and grid-interconnection constraints that are binding industry-wide. Execution slippage would delay revenue recognition and invite penalty exposure.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis III names the constraint precisely: power, grid, cooling, and silicon are universal and structurally scarce. In a market where every operator is execution-constrained, whoever has *already* secured the sites, power, and silicon roadmap is whose contracts convert.</li>
+      <li>Thesis IV documents exactly that operational response: diversified silicon, pre-contracted sites, staged builds aligned to gigawatt-scale delivery — the response the constraint demands.</li>
+      <li>Operator confirmation: Nvidia cites four-year grid lead times; Equinix reports “vacancy almost non-existent” in key markets; an AWS voice exposes the tell — a hyperscaler gigawatt announcement often “just means they signed a land lease.”</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-08">
+  <div class="item-head">
+    <div class="item-n">08</div>
+    <h2 class="item-title">Model efficiency will collapse inference demand.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">If inference efficiency continues to improve rapidly — more tokens per dollar, smaller models delivering comparable quality — aggregate inference compute could plateau or decline, undermining the capacity-demand assumption at the heart of the thesis.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis II: each efficiency gain has *expanded* addressable demand, not contracted it. Cheaper tokens unlock larger per-user consumption; agentic workflows multiply compute per task by orders of magnitude.</li>
+      <li>Thesis I: RL post-training is a second multiplicative compute axis on top of pre-training; five additional structural drivers (multi-modality, context length, synthetic data, parallel runs, experimental compute) compound independently.</li>
+      <li>BCG’s Build for the Future study quantifies the agentic inflection: the share of AI-driven value from agentic systems is expected to nearly double by 2028, with 46% of companies already experimenting with agents and 30% allocating more than 15% of their AI budgets to agentic workloads. Each agent is not a single inference call — it is a persistent, autonomous workload consuming tokens continuously. Operator confirmation is consistent: a former ChatGPT executive — “850 million weekly active users is not cheap”; an Anthropic voice — “once a day, then twice a day, then 10x a day.”</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-09">
+  <div class="item-head">
+    <div class="item-n">09</div>
+    <h2 class="item-title">The hyperscalers will serve these workloads themselves.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">AWS, Azure, and GCP have superior scale, entrenched enterprise relationships, and deeper managed-services portfolios. The Oracle backlog is a transitional artifact; the incumbent hyperscalers will eventually capture the durable inference workload as they build out.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis IV: a frontier lab cannot rationally host its production inference on an infrastructure provider whose parent company is a direct model competitor. Enterprises face the same concentration calculus on their proprietary data.</li>
+      <li>Thesis V closes the point: the multicloud mandate is structural, not preferential — it requires a credibly-neutral hyperscaler as the counterparty of choice. The thesis is not that Oracle is as large as AWS; it is that Oracle is the cloud whose business model does not create the multicloud problem.</li>
+      <li>Operator confirmation: IBM — “any all-AWS or all-Azure strategy is just building technical debt”; an OpenAI engineer — Oracle is “part of a broader strategy to diversify infrastructure”; a former AWS engineer — enterprises “are preferring hybrid cloud rather than being locked into one cloud service.”</li>
+    </ul>
+  </div>
+</section>
+
+<section class="item" id="risk-10">
+  <div class="item-head">
+    <div class="item-n">10</div>
+    <h2 class="item-title">Forward guidance is aggressive; conversion is uncertain.</h2>
+  </div>
+  <div class="risk-block">
+    <div class="risk-kicker">Risk</div>
+    <p class="risk-body">Oracle&#x27;s guidance implies aggressive backlog-to-revenue conversion on timelines that depend on site readiness, customer ramp, and consumption patterns. Slippage or under-consumption would compress the trajectory materially.</p>
+  </div>
+  <div class="mitigant-block">
+    <div class="mitigant-kicker">Mitigant</div>
+    <ul class="mitigant-list">
+      <li>Thesis IV: the $553 billion backlog is contracted and multi-year — backlog-to-revenue is arithmetic, not aspiration, and multi-year contracts presuppose ramp rather than instantaneous monetization.</li>
+      <li>Thesis II + Thesis V: inference-side demand is moving an order of magnitude in twelve-to-eighteen-month windows, with AI Data Platform and multicloud fee share layering on top.</li>
+      <li>Operator confirmation: OpenAI partnerships voice projects enterprise adoption twenty percent → forty-to-fifty percent in twelve months; Anthropic — “one to ten times a day” workload frequency; Databricks documents the order-of-magnitude account-level ramp. Under-consumption is the tail case, not the base case.</li>
+    </ul>
+  </div>
+</section>
+
+  <section class="closing" id="closing">
+    <div class="closing-kicker">Closing argument</div>
+    <p>Every risk in this section rests on the same implicit premise — that the demand for AI might not be what the thesis claims. The five-thesis architecture makes that premise untenable. AI is here. That is training. That is inference. Scaling laws are an empirical fact. The arms race is structurally compelled. Capability converts directly into commercial value. The self-reinforcing loop has no off-ramp. The $553 billion backlog is contracted. The practitioner corpus confirms, at every layer of the stack, the demand the thesis describes. Tested against the record, the skeptic’s case dissolves into its single unsustainable assumption. That is our closing argument.</p>
+  </section>
+
+  <footer class="footer">
+    <span>Pragmatic Capital Management, LP</span>
+    <span>Risks &amp; Mitigants</span>
+  </footer>
+
+</main>
+
+</body>
+</html>

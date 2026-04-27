@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argument Architecture — Thesis III</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
+  :root {
+    --navy: #051C2C;
+    --dark-blue: #0B3D6B;
+    --accent: #2251FF;
+    --teal: #027B8E;
+    --text: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --bg: #FFFFFF;
+    --bg-warm: #FAFAF8;
+    --bg-sidebar: #F0F3F7;
+    --border-light: #E5E7EB;
+    --claim-bg: #051C2C;
+    --evidence-bg: #F5F8FC;
+    --logic-bg: #FFFBF0;
+    --logic-border: #D4A017;
+    --verdict-bg: #F0FFF4;
+    --verdict-border: #22C55E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    background: #243a5e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(135deg, rgba(34,81,255,0.08) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(2,123,142,0.06) 0%, transparent 50%);
+  }
+
+  .cover-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .cover-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 48px;
+  }
+
+  .cover-lines span {
+    display: block;
+    height: 1.5px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .cover-lines span:nth-child(1) { width: 120px; }
+  .cover-lines span:nth-child(2) { width: 180px; }
+  .cover-lines span:nth-child(3) { width: 240px; }
+  .cover-lines span:nth-child(4) { width: 300px; }
+  .cover-lines span:nth-child(5) { width: 360px; }
+
+  .cover h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+
+  .cover-rule {
+    width: 180px;
+    height: 3px;
+    background: #e2e6ec;
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #8EAFC4;
+    line-height: 1.5;
+    margin-bottom: 80px;
+  }
+
+  .cover-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #6A8499;
+    line-height: 1.8;
+  }
+
+  .cover-meta strong { color: #8EAFC4; font-weight: 500; }
+
+  .cover-bottom-rule {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 40px 20px;
+  }
+
+  .legend h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .legend-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .legend p {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--bg-warm);
+    border: 1px solid var(--border-light);
+  }
+
+  .legend-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .legend-swatch.claim { background: var(--claim-bg); }
+  .legend-swatch.evidence { background: var(--accent); }
+  .legend-swatch.logic { background: var(--logic-border); }
+  .legend-swatch.verdict { background: var(--verdict-border); }
+
+  .legend-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .legend-label strong {
+    display: block;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .legend-label span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+  }
+
+  .toc h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .toc-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .toc-list { list-style: none; }
+
+  .toc-list li {
+    font-family: 'Inter', sans-serif;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .toc-list a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.15s;
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+  .toc-list a:hover { color: var(--accent); }
+
+  .toc-num {
+    width: 32px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .toc-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  /* ── Main Content ── */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* ── Argument Block ── */
+  .argument {
+    margin: 56px 0 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .argument-header {
+    background: var(--navy);
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .argument-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .argument-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  /* ── Claim ── */
+  .claim {
+    padding: 24px 28px;
+    background: #0A2540;
+    color: #E0E8F0;
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .claim .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8EAFC4;
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  /* ── Evidence ── */
+  .evidence {
+    padding: 24px 28px;
+    background: var(--evidence-bg);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .evidence .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(34,81,255,0.08);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .evidence ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .evidence li {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 8px 0 8px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .evidence li:last-child { border-bottom: none; }
+
+  .evidence li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .evidence .source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* ── Logic ── */
+  .logic {
+    padding: 24px 28px;
+    background: var(--logic-bg);
+    border-left: 4px solid var(--logic-border);
+  }
+
+  .logic .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #92700C;
+    background: rgba(212,160,23,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .logic p {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .logic p:last-child { margin-bottom: 0; }
+
+  /* ── Verdict / Therefore ── */
+  .verdict {
+    padding: 20px 28px;
+    background: var(--verdict-bg);
+    border-left: 4px solid var(--verdict-border);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #166534;
+  }
+
+  .verdict .tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #166534;
+    background: rgba(34,197,94,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+
+  /* ── Chain connector ── */
+  .chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+
+  .chain-line {
+    width: 2px;
+    height: 32px;
+    background: var(--border-light);
+  }
+
+  .chain-arrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0 16px;
+  }
+
+  /* ── Meta argument (overarching) ── */
+  .meta-argument {
+    margin: 64px 0 0;
+    padding: 40px 36px;
+    background: var(--navy);
+    border-radius: 8px;
+    color: #E0E8F0;
+  }
+
+  .meta-argument h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .meta-argument p {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #B0C4D8;
+    margin-bottom: 16px;
+  }
+
+  .meta-argument p:last-child { margin-bottom: 0; }
+
+  .meta-argument strong { color: #fff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .cover { padding: 60px 24px; }
+    .content, .legend, .toc { padding-left: 20px; padding-right: 20px; }
+    .legend-grid { grid-template-columns: 1fr; }
+    .argument-header { flex-direction: column; gap: 6px; }
+    .claim, .evidence, .logic, .verdict { padding: 20px; }
+  }
+
+  @media print {
+    .cover { min-height: auto; padding: 40px; break-after: page; }
+    .argument { break-inside: avoid; }
+  }
+
+  /* ── Side Nav ── */
+  .side-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100vh;
+    background: #FAFBFD;
+    border-left: 1px solid var(--border-light);
+    padding: 28px 20px;
+    overflow-y: auto;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+  }
+
+  .side-nav.visible { transform: translateX(0); opacity: 1; }
+  .side-nav::-webkit-scrollbar { width: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+
+  .side-nav-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .side-nav ul { list-style: none; }
+  .side-nav li { margin-bottom: 2px; }
+
+  .side-nav a {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .side-nav a:hover { color: var(--text); background: rgba(0,0,0,0.03); }
+  .side-nav a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: rgba(34,81,255,0.05); }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 200;
+    transition: width 0.1s ease-out;
+    width: 0%;
+  }
+
+  @media (min-width: 1200px) {
+    body.nav-open .content,
+    body.nav-open .legend,
+    body.nav-open .toc {
+      max-width: 720px;
+      margin-right: calc(260px + ((100vw - 260px - 720px) / 2));
+      margin-left: calc((100vw - 260px - 720px) / 2);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .side-nav { display: none; }
+    .progress-bar { display: none; }
+  }
+
+  @media print {
+    .side-nav { display: none !important; }
+    .progress-bar { display: none !important; }
+  }
+
+  /* ── Back to home (landing page) ── */
+  .home-back {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(5, 28, 44, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: 0.04em;
+    transition: background 0.18s ease;
+  }
+  .home-back:hover { background: rgba(5,28,44,0.95); color: rgba(255,255,255,1); }
+  .home-back-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .home-back:hover .home-back-arrow { transform: translateX(-3px); }
+  @media print { .home-back { display: none !important; } }
+
+  /* ── Responsive media safety net (prevent overflow on tablet/mobile) ── */
+  img { max-width: 100%; height: auto; }
+  .chart, .exhibit, .exhibit-image-wrap, .chain { max-width: 100%; }
+
+  /* ── Sections pill (touch-only navigation) ── */
+  .sections-pill {
+    display: none;
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1001;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: rgba(5, 28, 44, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-pill-icon {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sections-pill-icon span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1px;
+  }
+  .sections-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    background: rgba(5, 28, 44, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .sections-overlay.visible { opacity: 1; pointer-events: auto; }
+  .sections-overlay-inner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 16px 16px 0 0;
+    padding: 24px 24px 32px;
+    max-height: 78vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .sections-overlay.visible .sections-overlay-inner { transform: translateY(0); }
+  .sections-overlay h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted, #888);
+    margin: 0 0 14px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light, #E5E7EB);
+  }
+  .sections-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--text-muted, #888);
+    cursor: pointer;
+    padding: 4px 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-overlay-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sections-overlay-list li { margin: 0; }
+  .sections-overlay-list a {
+    display: block;
+    padding: 13px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text, #1A1A1A);
+    text-decoration: none;
+    border-radius: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .sections-overlay-list li:last-child a { border-bottom: none; }
+  .sections-overlay-list a:active { background: rgba(34, 81, 255, 0.08); }
+  @media (hover: none) and (pointer: coarse) {
+    .sections-pill { display: inline-flex; }
+  }
+  @media print {
+    .sections-pill, .sections-overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="home-back" href="index.html"><span class="home-back-arrow">←</span>The Oracle Thesis</a>
+
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-lines">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1>Argument<br>Architecture</h1>
+    <hr class="cover-rule">
+    <p class="cover-subtitle">
+      The Claims, Evidence, and Logic of Thesis III &mdash;<br>
+      The Factory Floor of the AI Economy
+    </p>
+  </div>
+  <div class="cover-bottom-rule"></div>
+</div>
+
+<!-- ═══════════ LEGEND ═══════════ -->
+<div class="legend">
+  <h2>How to Read This Document</h2>
+  <hr class="legend-rule">
+  <p>This document disassembles Thesis III into its argumentative skeleton. Each numbered block represents a single constructed claim. For every claim, you will see the specific evidence marshaled in its support, followed by the explicit logical reasoning that explains <em>why</em> the evidence actually proves the claim. The structure is designed to be read sequentially &mdash; later arguments build on earlier ones.</p>
+
+  <div class="legend-grid">
+    <div class="legend-item">
+      <div class="legend-swatch claim"></div>
+      <div class="legend-label">
+        <strong>Claim</strong>
+        <span>The specific assertion being made. What the thesis asks you to believe.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch evidence"></div>
+      <div class="legend-label">
+        <strong>Evidence</strong>
+        <span>The data, facts, and observations cited in support. What is actually observed.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch logic"></div>
+      <div class="legend-label">
+        <strong>Reasoning</strong>
+        <span>The logical bridge connecting evidence to claim. Why the evidence constitutes proof.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch verdict"></div>
+      <div class="legend-label">
+        <strong>Therefore</strong>
+        <span>The implication that carries forward to subsequent arguments.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOC ═══════════ -->
+<nav class="toc" id="toc-page">
+  <h2>Arguments</h2>
+  <hr class="toc-rule">
+  <ul class="toc-list">
+    <li><a href="#arg-1"><span class="toc-num">1</span><span class="toc-title">AI demand cascades mechanically through the infrastructure stack</span></a></li>
+    <li><a href="#arg-2"><span class="toc-num">2</span><span class="toc-title">The supply-demand imbalance is structural, not cyclical</span></a></li>
+    <li><a href="#arg-3"><span class="toc-num">3</span><span class="toc-title">The hyperscalers are credible capital allocators, not speculators</span></a></li>
+    <li><a href="#arg-4"><span class="toc-num">4</span><span class="toc-title">An AI data center is a categorically different &mdash; and superior &mdash; business</span></a></li>
+    <li><a href="#arg-5"><span class="toc-num">5</span><span class="toc-title">The hardware roadmap compounds the advantage over time</span></a></li>
+    <li><a href="#arg-6"><span class="toc-num">6</span><span class="toc-title">AI GPUs hold their value far longer than traditional hardware</span></a></li>
+    <li><a href="#arg-7"><span class="toc-num">7</span><span class="toc-title">Supply-chain bottlenecks structurally sustain older-generation GPU value</span></a></li>
+    <li><a href="#arg-8"><span class="toc-num">8</span><span class="toc-title">Precise financial modeling is impossible &mdash; and unnecessary</span></a></li>
+    <li><a href="#arg-9"><span class="toc-num">9</span><span class="toc-title">Capacity monetizes immediately upon delivery</span></a></li>
+    <li><a href="#arg-10"><span class="toc-num">10</span><span class="toc-title">The infrastructure investment is not optional &mdash; it is existentially necessary</span></a></li>
+    <li><a href="#arg-11"><span class="toc-num">11</span><span class="toc-title">$1.6 trillion in contracted demand validates the buildout</span></a></li>
+    <li><a href="#arg-12"><span class="toc-num">12</span><span class="toc-title">The buildout is independently validated by parallel competitive action</span></a></li>
+    <li><a href="#arg-13"><span class="toc-num">13</span><span class="toc-title">The aggressive capacity scenario (80 GW) is a bet on continuation, not acceleration</span></a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ CONTENT ═══════════ -->
+<div class="content">
+
+<!-- ──────── ARGUMENT 1 ──────── -->
+<div class="argument" id="arg-1">
+  <div class="argument-header">
+    <span class="argument-num">Argument 1</span>
+    <span class="argument-title">AI demand cascades mechanically through the infrastructure stack</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    If demand for AI models and applications grows exponentially, then demand for compute, facilities, and power must also grow exponentially. There is no scenario in which one grows without the others. The stack does not allow it.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>AI infrastructure operates as a five-layer dependency chain: power &rarr; facility &rarr; compute &rarr; models &rarr; applications. Each layer is a mechanical prerequisite for the one above it.</li>
+      <li>The companies building frontier models do not generate their own electricity, build their own facilities, or manufacture their own chips. They source all of it externally.</li>
+      <li>GPU procurement has already become a binding constraint for every major AI company. Power availability has emerged as a binding constraint on new data center development in every major market.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This is a structural argument, not a predictive one. It does not require you to forecast the magnitude of demand &mdash; only to accept that the dependency chain is real. If a model cannot exist without compute, compute cannot exist without a facility, and a facility cannot exist without power, then growth at the top of the stack <em>mechanically forces</em> growth at every layer below. The constraints are already observable at each layer (GPU scarcity, facility backlogs, power bottlenecks), confirming the cascade is not hypothetical but active.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    AI data center demand is a direct, unavoidable consequence of AI adoption. Investing in AI infrastructure is not a derivative bet on AI &mdash; it is the same bet, expressed in physical terms.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 2 ──────── -->
+<div class="argument" id="arg-2">
+  <div class="argument-header">
+    <span class="argument-num">Argument 2</span>
+    <span class="argument-title">The supply-demand imbalance is structural, not cyclical</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The gap between AI compute demand and available supply is not a temporary condition that will self-correct. It is a structural feature of a market in which demand grows exponentially while supply is constrained by fundamentally linear physical processes.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Every major cloud provider reports that demand exceeds supply. Backlogs are growing, not shrinking, even as the industry builds at an unprecedented pace.</li>
+      <li>Amazon committed ~$200B in capex. Google committed $175&ndash;185B for 2026 alone. Microsoft runs at $37B/quarter. Oracle has 10+ GW of capacity in its pipeline.</li>
+      <li>AWS added 3.9 GW of power capacity in twelve months. Microsoft added nearly 1 GW in a single quarter. Despite this, backlogs continue to grow.</li>
+      <li>Physical constraints &mdash; power procurement, land permitting, construction, chip manufacturing &mdash; operate on linear timelines (years), not exponential ones.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The distinction between &ldquo;cyclical&rdquo; and &ldquo;structural&rdquo; is critical. A cyclical imbalance corrects itself as supply catches up. A structural imbalance persists because the demand curve is fundamentally steeper than the supply curve. Here, demand grows exponentially (4.4&times;/year for training, faster for inference) while supply additions are bounded by physical reality: you cannot permit a site, procure power, pour concrete, and install GPUs on an exponential schedule. The evidence that backlogs are still growing despite record-breaking construction rates confirms that supply additions are not keeping pace. The gap is widening, not closing.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The AI data center market is and will remain a seller&rsquo;s market for the foreseeable future. Pricing power, high utilization, and immediate monetization are structural features, not temporary conditions.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 3 ──────── -->
+<div class="argument" id="arg-3">
+  <div class="argument-header">
+    <span class="argument-num">Argument 3</span>
+    <span class="argument-title">The hyperscalers are credible capital allocators, not speculators</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The hundreds of billions being deployed into AI infrastructure are not speculative bets by overleveraged companies chasing a trend. They are strategic, multi-year capital allocation decisions by the most experienced infrastructure operators in history.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>The hyperscale cloud providers invented modern infrastructure-at-scale and have been planning buildouts in multi-year horizons for decades.</li>
+      <li>These companies have access to information the outside analyst does not: actual contract pricing, realized utilization, blended cost of capital, and forward customer commitments.</li>
+      <li>Their forward guidance repeatedly states that the capital is being deployed against visible returns, not speculative projections.</li>
+      <li>The specific leaders &mdash; Jassy, Pichai, Nadella, Ellison &mdash; have track records measured in decades of infrastructure capital allocation.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The prevailing skeptical narrative requires you to believe that the most sophisticated infrastructure operators in the world &mdash; companies that collectively manage millions of servers, have decades of experience forecasting capacity needs, and employ thousands of infrastructure planners &mdash; are all simultaneously making the same irrational decision. The alternative explanation is simpler: they can see the demand (much of it already contracted), they have the operational expertise to execute, and they are deploying capital into a market they understand far better than external observers. Their information advantage is not speculative &mdash; they are the market.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The scale of capex is not evidence of irrational exuberance. It is evidence that the parties with the best information have concluded that the returns justify the investment.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 4 ──────── -->
+<div class="argument" id="arg-4">
+  <div class="argument-header">
+    <span class="argument-num">Argument 4</span>
+    <span class="argument-title">An AI data center is a categorically different &mdash; and superior &mdash; business</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Holding power constant at 100 MW, an AI data center produces orders of magnitude more economic output than a traditional data center, making it a fundamentally superior business by every measure that matters to an investor.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>~250&times; more raw compute throughput from the same 100 MW power envelope.</li>
+      <li>~1,500&times; more useful compute when compounding GPU power advantage (~500&times;) with higher utilization (~5&ndash;6&times;).</li>
+      <li>Each GPU-hour commands ~30&ndash;50&times; the price of a CPU-hour.</li>
+      <li>~3&times; more processor-hours per year due to structurally higher utilization.</li>
+      <li>Cost per unit of useful computation is 5&ndash;10&times; lower despite higher absolute capital cost.</li>
+      <li>AI compute demand grows at multiples of the low-single-digit growth rate of traditional enterprise workloads.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The comparison is constructed on the most neutral possible basis: same power draw. This eliminates the objection that AI data centers &ldquo;just use more electricity.&rdquo; They do use more per rack &mdash; but per megawatt, they produce vastly more economic value. The capital cost is higher in absolute terms (5&ndash;8&times;), but the revenue-per-watt and revenue-per-dollar-of-capex are dramatically higher. The equipment is more expensive because it is disproportionately more productive. And the addressable market is not merely larger but growing faster, meaning the AI facility operates in a market of persistent scarcity rather than one of mature equilibrium.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The term &ldquo;data center&rdquo; is misleading. The AI data center is a different category of business with superior unit economics, higher utilization, faster growth, and a larger addressable market.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 5 ──────── -->
+<div class="argument" id="arg-5">
+  <div class="argument-header">
+    <span class="argument-num">Argument 5</span>
+    <span class="argument-title">The hardware roadmap compounds the advantage over time</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The economic superiority of AI data centers is not static &mdash; it compounds with each hardware generation, meaning capex deployed today purchases a platform whose output will grow even without additional investment.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>NVIDIA Blackwell delivers 2&ndash;4&times; more performance per watt than Hopper.</li>
+      <li>NVIDIA&rsquo;s GTC 2026 roadmap shows revenue per gigawatt increasing across Blackwell &rarr; Rubin &rarr; Vera Rubin + LPX generations.</li>
+      <li>Cooling technologies advancing from first-gen liquid to direct-to-chip. Software optimizations continuously extracting more from same hardware. Networking getting faster and denser.</li>
+      <li>Traditional data centers had decades to optimize. AI data centers have had barely a few years &mdash; the optimization curve is steep and early.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The current comparison (Argument 4) uses Hopper-generation hardware, which is already one generation behind the frontier. Every dimension of the advantage &mdash; throughput per watt, compute density, utilization, economic output &mdash; is improving rapidly. This means the gap between AI and traditional data centers is widening, not narrowing. And because demand is exponential, every incremental gain in efficiency is immediately absorbed by the market rather than producing overcapacity. Capex invested today is not buying a depreciating asset &mdash; it is buying a platform that becomes more productive with each hardware refresh cycle.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    AI data center capex is not a one-time purchase. It is entry into a compounding economic platform where each successive hardware generation increases the revenue capacity of the same physical infrastructure.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 6 ──────── -->
+<div class="argument" id="arg-6">
+  <div class="argument-header">
+    <span class="argument-num">Argument 6</span>
+    <span class="argument-title">AI GPUs hold their value far longer than traditional hardware</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Unlike traditional servers, AI GPUs maintain economic productivity well beyond standard depreciation schedules because demand so exceeds supply that even older-generation chips remain valuable and revenue-generative.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>H100 rental rates dropped from ~$3.00/hr to ~$1.70/hr (Oct 2025), then surged ~40% to $2.35/hr by March 2026 &mdash; in the chip&rsquo;s third year of deployment.</li>
+      <li>Existing H100 contracts renewing at original rates. Some extended through 2028 on 4-year terms.</li>
+      <li>All on-demand GPU capacity fully subscribed. All new cluster capacity through Aug&ndash;Sep 2026 already contracted.</li>
+      <li>NVIDIA A100 (launched May 2020, discontinued Jan 2024) still actively rented on AWS, RunPod, and Jarvislabs in its sixth year of deployment &mdash; having survived three successive GPU architectures.</li>
+      <li>Under ASC 360, useful life must reflect period of expected cash flow contribution. Rising rates on a 3-year-old chip in the presence of two newer architectures meets this standard.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Traditional hardware depreciation logic assumes that each new generation renders the prior one uneconomical. That assumption depends on supply being sufficient to replace older hardware. In AI, it is not. Demand so exceeds supply that older GPUs find a durable economic niche: inference workloads that do not require frontier silicon but do require GPUs. The pricing data is the strongest possible evidence &mdash; it is not a theoretical argument but a market-clearing price. When a chip commands rising rental rates in its third year, with two newer architectures available, the market is telling you the asset is not obsolete. The A100 case (six years, three successor architectures, still commercially active) confirms this is not an anomaly but a pattern.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    GPU useful life is structurally longer than assumed. This extends the revenue tail of every dollar of capex, improving lifetime returns on AI data center investments.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 7 ──────── -->
+<div class="argument" id="arg-7">
+  <div class="argument-header">
+    <span class="argument-num">Argument 7</span>
+    <span class="argument-title">Supply-chain bottlenecks structurally sustain older-generation GPU value</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The semiconductor supply chain that produces AI accelerators expands in a straight line while demand expands on an exponential curve. The gap is absorbed by the installed base &mdash; structurally extending the commercial life of older-generation GPUs on physical, not accounting, grounds.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Every frontier AI accelerator must pass through a single EUV lithography fleet, manufactured exclusively by ASML (the Netherlands). ASML shipped 48 EUV systems in 2025, up from 44 in 2024. Next-generation High-NA EUV tools are currently being produced at roughly five or six units per year, with a stated target of 20 per year by 2028.</li>
+      <li>TSMC holds roughly 92% of sub-5nm foundry capacity, where essentially every frontier AI compute die is fabricated. Vendor concentration at the fab step is a single-point-of-dependency.</li>
+      <li>TSMC&rsquo;s CoWoS advanced packaging &mdash; the required step for every NVIDIA, AMD, and Google TPU accelerator &mdash; has been publicly described by TSMC&rsquo;s CEO as sold out through 2026. NVIDIA alone is estimated to have secured roughly 60% of TSMC&rsquo;s 2026 CoWoS allocation. Scheduled capacity: ~35K wafers/month (late 2024) &rarr; 75K (end 2025) &rarr; 130K (end 2026) &mdash; meaningful in absolute terms, but linear.</li>
+      <li>HBM is produced by only three companies worldwide (SK Hynix, Samsung, Micron). All three have publicly confirmed that their 2026 HBM capacity is fully subscribed; HBM3E contract prices are rising into the next product cycle rather than falling.</li>
+      <li>Every expansion step &mdash; a new ASML tool, a new TSMC fab phase, a new CoWoS packaging line, a new HBM fabrication line &mdash; takes 18 to 36 months of lead time and billions of dollars of capital to bring online. None of the stages can be skipped or substituted.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Capacity expansion in capital-intensive semiconductor manufacturing is linear by nature: each layer of the stack has multi-year lead times, enormous capital requirements, and no viable substitute. AI demand, by contrast, is exponential. When a linear supply curve meets an exponential demand curve, the gap has to be absorbed somewhere &mdash; and the only place it can be absorbed is the installed base. This is not a pricing anomaly or a sentiment-driven phenomenon; it is a physical accounting identity. It is why A100s still command $1.20&ndash;$3.40 per GPU-hour in their sixth year of deployment, why H100 rental rates have resumed climbing in year three, and why existing H100 contracts are renewing at original rates into 2028. The supply-chain bottleneck is not a temporary condition that resolves as fabs scale; it is a structural feature of the industry that will persist for as long as demand keeps outpacing linear supply growth.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The durable value of older-generation GPUs is not sustained by market sentiment or depreciation convention. It is sustained by a physical bottleneck in the semiconductor supply chain that cannot be engineered away on the timescales that matter. This reinforces Argument 6 and extends the useful economic life of every GPU already in the installed base.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 8 ──────── -->
+<div class="argument" id="arg-8">
+  <div class="argument-header">
+    <span class="argument-num">Argument 8</span>
+    <span class="argument-title">Precise financial modeling is impossible &mdash; and unnecessary</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    A credible pro forma for AI data center economics cannot be built because the core inputs are unknowable &mdash; but this does not weaken the thesis, because every directional lever points the same way.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Core model inputs are fundamentally unknowable: GPU-hour pricing is opaque and negotiated bilaterally; utilization rates are not disclosed; power cost varies by site; the hardware refresh cycle changes economics mid-projection.</li>
+      <li>Despite input uncertainty, every observable lever is directionally favorable: GPU-hours &gt; CPU-hours in value per watt; utilization is structurally near-maximum; hardware roadmap compounds throughput; GPU useful life extends; addressable market grows at multiples of traditional data center demand.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This argument is an epistemic claim about the <em>appropriate framework</em> for evaluating the opportunity. A precise model would produce false precision &mdash; choosing a conclusion and reverse-engineering numbers to reach it. But investment decisions do not require precision; they require directional confidence. When every observable variable &mdash; demand growth, utilization, pricing power, hardware improvement, asset longevity &mdash; points in the same direction, the absence of a precise model does not introduce ambiguity about the direction of value creation. It only introduces ambiguity about the magnitude. And the thesis is not about magnitude &mdash; it is about the structural alignment of forces.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The appropriate investment framework is not a pro forma. It is a bet on operators deploying capital into a market where every structural force is aligned in their favor.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 9 ──────── -->
+<div class="argument" id="arg-9">
+  <div class="argument-header">
+    <span class="argument-num">Argument 9</span>
+    <span class="argument-title">Capacity monetizes immediately upon delivery</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Unlike previous infrastructure cycles, AI data center capacity generates revenue immediately upon deployment. There is no absorption lag, no ramp period. Demand precedes supply.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>All four major providers (AWS, Azure, GCP, Oracle) report the same condition simultaneously: capacity monetizes as fast as it is delivered.</li>
+      <li>Revenue scales directly with physical expansion of the data center footprint.</li>
+      <li>Customers have already committed via long-term contracts before capacity comes online.</li>
+      <li>Historical contrast: the 1990s fiber optic buildout saw years of lag between construction and demand materialization. Early cloud saw gradual enterprise migration. AI infrastructure has no equivalent lag.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The most common objection to infrastructure capex is absorption risk &mdash; the possibility that you build it and they don&rsquo;t come. The 1990s fiber optic bust is the canonical example. This argument directly addresses that objection by showing the mechanism is fundamentally different: demand is already contracted, utilization is immediate, and all four competitors report the same condition independently. When four companies that compete aggressively with each other all report identical demand dynamics, the signal is far more credible than any single company&rsquo;s claim.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Absorption risk &mdash; the primary historical failure mode for infrastructure capex cycles &mdash; is absent from this cycle. The demand-supply relationship is inverted: supply is the bottleneck, not demand.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 10 ──────── -->
+<div class="argument" id="arg-10">
+  <div class="argument-header">
+    <span class="argument-num">Argument 10</span>
+    <span class="argument-title">The infrastructure investment is not optional &mdash; it is existentially necessary</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Continued AI infrastructure investment is not a discretionary choice. Stopping the buildout would halt AI progress itself &mdash; freezing training of next-generation models, preventing inference from scaling, and eliminating the agentic future before it begins.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Training compute grows at 4.4&times;/year. Each generation of frontier model requires exponentially more compute than the last. Without new clusters, GPT-6, Claude 5, and Gemini 4 cannot be trained.</li>
+      <li>Inference is continuous and cumulative. Every production AI application consumes inference compute around the clock. If capacity stops expanding, new customers cannot be onboarded.</li>
+      <li>Agentic AI requires persistent, always-on compute allocation. Gartner projects 15% of day-to-day work decisions made by agentic AI by 2028.</li>
+      <li>Data center lead time is 2&ndash;3 years from power procurement to operation. Facilities needed in 2028 must be under construction in 2025&ndash;2026. A pause now creates a gap that cannot be closed.</li>
+      <li>Geopolitical dimension: China, EU, and sovereign programs are building at comparable pace. A ceiling on American AI capability is a strategic vulnerability.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This is a counterfactual argument: it asks what happens if the investment stops, and shows the consequences are unacceptable to every major participant. The frontier labs cannot train better models. The enterprises cannot scale their AI deployments. The governments cannot maintain strategic parity. And because of the 2&ndash;3 year lead time, the damage is not recoverable &mdash; you cannot make up for a 2026 construction pause in 2028. The necessity is not about optimism or growth expectations; it is about the physical prerequisites for maintaining the status quo in AI capability. Stopping is not &ldquo;being conservative.&rdquo; It is accepting decline.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The capex is structurally compelled. Every participant &mdash; corporate, sovereign, institutional &mdash; faces the same logic: the cost of not building exceeds the cost of building by an enormous margin.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 11 ──────── -->
+<div class="argument" id="arg-11">
+  <div class="argument-header">
+    <span class="argument-num">Argument 11</span>
+    <span class="argument-title">$1.6 trillion in contracted demand validates the buildout</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The AI infrastructure buildout is not speculative construction into the void. It is construction against $1.6 trillion in contracted future revenue from customers whose need is existential, whose switching costs are high, and whose commitment horizons extend years into the future.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Combined remaining performance obligations (RPO) across four major providers exceed $1.6 trillion.</li>
+      <li>The beyond-twelve-month portion of Microsoft&rsquo;s RPO grew 156% year-over-year.</li>
+      <li>Cloud providers offer 30&ndash;50% discounts for multi-year committed spend vs. on-demand pricing.</li>
+      <li>Frontier labs (OpenAI, Anthropic) are making multi-year infrastructure commitments because the cost of not having compute dwarfs the premium paid for locking it in.</li>
+      <li>Providers are still turning customers away because they cannot build fast enough.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Contracted revenue is the hardest form of demand validation available in business. It is not survey data, adoption forecasts, or management projections &mdash; it is signed commitments with financial penalties for non-performance. $1.6 trillion across four independent providers, with the long-duration portion growing at 156%, represents customers making structural, multi-year platform decisions. The 30&ndash;50% committed-spend discount reveals that customers view the risk of <em>not</em> securing capacity as greater than the cost of committing early. And the fact that providers are still turning away customers means the contracted backlog likely understates true demand.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The buildout is backed by the strongest possible form of demand signal: signed, multi-year contracts worth $1.6 trillion, from customers who view the infrastructure as essential to their survival.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 12 ──────── -->
+<div class="argument" id="arg-12">
+  <div class="argument-header">
+    <span class="argument-num">Argument 12</span>
+    <span class="argument-title">The buildout is independently validated by parallel competitive action</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    This is not one company making a large bet. Six or seven organizations, each running their own demand models and cost-of-capital calculations, have independently arrived at the same conclusion and are building on parallel trajectories.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Epoch AI data disaggregated by primary user shows Meta, OpenAI, Google DeepMind, Anthropic, xAI, Microsoft, and Alibaba all building on parallel trajectories.</li>
+      <li>Meta&rsquo;s planned facilities approach 2,500 MW. OpenAI&rsquo;s trajectory exceeds 3,000 MW. Several others independently scaling past the gigawatt line.</li>
+      <li>These are separate, competitive buildouts &mdash; not shared campuses or cooperative ventures.</li>
+      <li>Total installed frontier compute on course to increase by an order of magnitude (~10&times;) in three years, backed by signed contracts and chip supply commitments.</li>
+      <li>Construction timelines are real: Anthropic-Amazon campus at 1 GW in 1.9 years. xAI Colossus 2 targeting 1 year. These are projects with steel going up.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Independent convergence is one of the strongest forms of evidence available. When a single company makes a large bet, it could be wrong. When seven competing organizations &mdash; with different business models, different customers, different cost structures, and adversarial competitive incentives &mdash; each independently conclude that the same enormous quantity of compute is necessary, the probability that they are all simultaneously wrong drops to near zero. They are not copying each other; they are each responding to the same observable demand signal from their own customer bases. The construction timeline data converts this from a planning exercise into a physical reality &mdash; these are not PowerPoint projections but active construction sites.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The breadth and independence of the buildout eliminates single-actor risk. The thesis does not depend on any one company being right. It depends on the market signal that all of them are independently validating.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 13 ──────── -->
+<div class="argument" id="arg-13">
+  <div class="argument-header">
+    <span class="argument-num">Argument 13</span>
+    <span class="argument-title">The aggressive capacity scenario (80 GW) is a bet on continuation, not acceleration</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Epoch AI&rsquo;s most aggressive scenario of ~80 GW of U.S. AI data center capacity by 2030 requires only that current trends continue. The conservative scenario (35 GW) is the one that requires extraordinary assumptions &mdash; the simultaneous deceleration of every trend.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Epoch AI models four scenarios: 35 GW (conservative/Bloomberg capex), 40&ndash;60 GW (middle), 80 GW (max chip production growth).</li>
+      <li>Current established trends: training compute 4.4&times;/year; installed base doubling every 7 months; $1.6T contracted backlog; facility scale growing from tens of MW to multi-GW in 4 years; 6&ndash;7 organizations building in parallel.</li>
+      <li>Demand drivers not yet fully registered in forecasts: enterprise inference at scale, autonomous agents, sovereign AI programs.</li>
+      <li>80 GW would exceed total electricity generation of the UK or France. Covers U.S. only. Global total substantially higher.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This is an argument about where the burden of proof lies. The thesis inverts the conventional framing: it is not the aggressive scenario that requires justification &mdash; it is the conservative one. The 35 GW scenario requires you to believe that hyperscaler capex plateaus, chip production hits a ceiling, the $1.6T backlog does not convert, and agentic workloads do not materialize &mdash; all simultaneously. That is not a conservative assumption; it is a coordinated failure scenario. The 80 GW scenario requires only that announced capex translates to capacity on roughly the timelines the construction data supports, and that demand already under contract gets served. It is a bet on continuation of observable trends, not on speculative acceleration. And even 80 GW may prove insufficient if agentic workloads scale as projected.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The upper end of the capacity forecast is the base case. The lower end is the risk scenario &mdash; requiring the coordinated failure of every observable trend. The 80 GW line is not a ceiling. It is a floor.
+  </div>
+</div>
+
+
+<!-- ──────── META ARGUMENT ──────── -->
+<div class="meta-argument">
+  <h2>The Overarching Argument</h2>
+  <p>If you accept Arguments 1 through 13 in sequence, the composite thesis is this:</p>
+  <p><strong>AI compute demand is real, exponential, and structurally inescapable</strong> (Arguments 1, 2, 10). <strong>The infrastructure that serves it is a categorically superior business</strong> whose economics compound over time and whose installed base is durable by physical necessity (Arguments 4, 5, 6, 7). <strong>The capital being deployed is not speculative</strong> &mdash; it is backed by the most credible operators in history, validated by $1.6 trillion in signed contracts, confirmed by independent parallel action from seven competing organizations, and monetized immediately upon delivery (Arguments 3, 9, 11, 12). <strong>Precise modeling is impossible but unnecessary</strong>, because every directional lever points the same way (Argument 8). And <strong>the buildout trajectory points toward 80+ GW by 2030</strong> &mdash; a number that requires nothing more than the continuation of current trends (Argument 13).</p>
+  <p>The question for the investor is not whether this market is attractive. The question is who is well positioned to supply it. That is the subject of the thesis that follows.</p>
+</div>
+
+</div><!-- /content -->
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progress-bar"></div>
+
+<!-- Sticky Side Navigation -->
+<aside class="side-nav" id="side-nav">
+  <div class="side-nav-title">Arguments</div>
+  <ul>
+    <li><a href="#arg-1" data-target="arg-1">1. Demand Cascade</a></li>
+    <li><a href="#arg-2" data-target="arg-2">2. Structural Imbalance</a></li>
+    <li><a href="#arg-3" data-target="arg-3">3. Credible Allocators</a></li>
+    <li><a href="#arg-4" data-target="arg-4">4. Superior Business</a></li>
+    <li><a href="#arg-5" data-target="arg-5">5. Compounding Roadmap</a></li>
+    <li><a href="#arg-6" data-target="arg-6">6. Durable GPU Value</a></li>
+    <li><a href="#arg-8" data-target="arg-7">7. Precision Unnecessary</a></li>
+    <li><a href="#arg-9" data-target="arg-8">8. Immediate Monetization</a></li>
+    <li><a href="#arg-10" data-target="arg-9">9. Existential Necessity</a></li>
+    <li><a href="#arg-11" data-target="arg-10">10. $1.6T Contracted</a></li>
+    <li><a href="#arg-12" data-target="arg-11">11. Parallel Validation</a></li>
+    <li><a href="#arg-13" data-target="arg-12">12. 80 GW = Continuation</a></li>
+  </ul>
+</aside>
+
+<script>
+(function() {
+  const sideNav = document.getElementById('side-nav');
+  const progressBar = document.getElementById('progress-bar');
+  const navLinks = sideNav.querySelectorAll('a[data-target]');
+  const cover = document.querySelector('.cover');
+
+  const sectionIds = Array.from(navLinks).map(a => a.dataset.target);
+  const sectionEls = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  // ── Cursor-proximity nav (opens only when cursor approaches the right edge) ──
+  let isArmed = false;      // true once the user has scrolled past the cover
+  let isHovered = false;    // true when the cursor is near the right edge / over the nav
+  const HOVER_ZONE = 200;    // px from the right edge that triggers opening
+
+  function applyNavVisibility() {
+    if (isArmed && isHovered) {
+      sideNav.classList.add('visible');
+    } else {
+      sideNav.classList.remove('visible');
+    }
+  }
+
+  function checkNavVisibility() {
+    const coverBottom = cover.getBoundingClientRect().bottom;
+    isArmed = coverBottom < 0;
+    if (!isArmed) isHovered = false;
+    applyNavVisibility();
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isArmed) return;
+    const isOpen = sideNav.classList.contains('visible');
+    const threshold = isOpen
+      ? window.innerWidth - sideNav.offsetWidth
+      : window.innerWidth - HOVER_ZONE;
+    const shouldHover = e.clientX >= threshold;
+    if (shouldHover !== isHovered) {
+      isHovered = shouldHover;
+      applyNavVisibility();
+    }
+  });
+
+  document.addEventListener('mouseleave', function() {
+    if (isHovered) {
+      isHovered = false;
+      applyNavVisibility();
+    }
+  });
+
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  }
+
+  function updateActiveSection() {
+    const scrollPos = window.scrollY + 120;
+    let currentId = sectionIds[0];
+    for (const el of sectionEls) {
+      if (el.offsetTop <= scrollPos) currentId = el.id;
+    }
+    navLinks.forEach(link => {
+      if (link.dataset.target === currentId) {
+        link.classList.add('active');
+        const lr = link.getBoundingClientRect();
+        const nr = sideNav.getBoundingClientRect();
+        if (lr.top < nr.top + 60 || lr.bottom > nr.bottom - 20) {
+          link.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        checkNavVisibility();
+        updateProgress();
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.getElementById(this.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  checkNavVisibility();
+  updateProgress();
+  updateActiveSection();
+})();
+</script>
+
+
+<!-- Touch-only Sections pill -->
+<button class="sections-pill" id="sections-pill" aria-label="Open sections">
+  <span class="sections-pill-icon"><span></span><span></span><span></span></span>
+  Sections
+</button>
+<div class="sections-overlay" id="sections-overlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sections-overlay-inner">
+    <button class="sections-close" id="sections-close" aria-label="Close sections">&times;</button>
+    <h3>Sections</h3>
+    <ul class="sections-overlay-list" id="sections-overlay-list"></ul>
+  </div>
+</div>
+<script>
+(function() {
+  const pill = document.getElementById('sections-pill');
+  const overlay = document.getElementById('sections-overlay');
+  const overlayList = document.getElementById('sections-overlay-list');
+  const closeBtn = document.getElementById('sections-close');
+  const sideNav = document.getElementById('side-nav');
+  if (!pill || !overlay || !overlayList || !sideNav) return;
+
+  const sideLinks = sideNav.querySelectorAll('a[data-target]');
+  sideLinks.forEach(link => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + link.dataset.target;
+    a.dataset.target = link.dataset.target;
+    a.textContent = link.textContent.trim();
+    li.appendChild(a);
+    overlayList.appendChild(li);
+  });
+
+  function openOverlay() {
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeOverlay() {
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  pill.addEventListener('click', openOverlay);
+  closeBtn.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  overlayList.addEventListener('click', function(e) {
+    const a = e.target.closest('a[data-target]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.dataset.target);
+    if (target) {
+      closeOverlay();
+      setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 140);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && overlay.classList.contains('visible')) closeOverlay();
+  });
+})();
+</script>
+
+</body>
+</html>

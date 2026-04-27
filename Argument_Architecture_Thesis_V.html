@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argument Architecture &mdash; Thesis V</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
+  :root {
+    --navy: #051C2C;
+    --dark-blue: #0B3D6B;
+    --accent: #2251FF;
+    --teal: #027B8E;
+    --text: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --bg: #FFFFFF;
+    --bg-warm: #FAFAF8;
+    --bg-sidebar: #F0F3F7;
+    --border-light: #E5E7EB;
+    --claim-bg: #051C2C;
+    --evidence-bg: #F5F8FC;
+    --logic-bg: #FFFBF0;
+    --logic-border: #D4A017;
+    --verdict-bg: #F0FFF4;
+    --verdict-border: #22C55E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+
+  /* -- Cover -- */
+  .cover {
+    background: #243a5e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(135deg, rgba(34,81,255,0.08) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(2,123,142,0.06) 0%, transparent 50%);
+  }
+
+  .cover-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .cover-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 48px;
+  }
+
+  .cover-lines span {
+    display: block;
+    height: 1.5px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .cover-lines span:nth-child(1) { width: 120px; }
+  .cover-lines span:nth-child(2) { width: 180px; }
+  .cover-lines span:nth-child(3) { width: 240px; }
+  .cover-lines span:nth-child(4) { width: 300px; }
+  .cover-lines span:nth-child(5) { width: 360px; }
+
+  .cover h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+
+  .cover-rule {
+    width: 180px;
+    height: 3px;
+    background: #e2e6ec;
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #8EAFC4;
+    line-height: 1.5;
+    margin-bottom: 80px;
+  }
+
+  .cover-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #6A8499;
+    line-height: 1.8;
+  }
+
+  .cover-meta strong { color: #8EAFC4; font-weight: 500; }
+
+  .cover-bottom-rule {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  /* -- Legend -- */
+  .legend {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 40px 20px;
+  }
+
+  .legend h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .legend-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .legend p {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--bg-warm);
+    border: 1px solid var(--border-light);
+  }
+
+  .legend-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .legend-swatch.claim { background: var(--claim-bg); }
+  .legend-swatch.evidence { background: var(--accent); }
+  .legend-swatch.logic { background: var(--logic-border); }
+  .legend-swatch.verdict { background: var(--verdict-border); }
+
+  .legend-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .legend-label strong {
+    display: block;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .legend-label span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* -- TOC -- */
+  .toc {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+  }
+
+  .toc h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .toc-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .toc-list { list-style: none; }
+
+  .toc-list li {
+    font-family: 'Inter', sans-serif;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .toc-list a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.15s;
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+  .toc-list a:hover { color: var(--accent); }
+
+  .toc-num {
+    width: 32px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .toc-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  /* -- Main Content -- */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* -- Argument Block -- */
+  .argument {
+    margin: 56px 0 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .argument-header {
+    background: var(--navy);
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .argument-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .argument-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  /* -- Claim -- */
+  .claim {
+    padding: 24px 28px;
+    background: #0A2540;
+    color: #E0E8F0;
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .claim .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8EAFC4;
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  /* -- Evidence -- */
+  .evidence {
+    padding: 24px 28px;
+    background: var(--evidence-bg);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .evidence .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(34,81,255,0.08);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .evidence ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .evidence li {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 8px 0 8px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .evidence li:last-child { border-bottom: none; }
+
+  .evidence li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .evidence .source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* -- Logic -- */
+  .logic {
+    padding: 24px 28px;
+    background: var(--logic-bg);
+    border-left: 4px solid var(--logic-border);
+  }
+
+  .logic .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #92700C;
+    background: rgba(212,160,23,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .logic p {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .logic p:last-child { margin-bottom: 0; }
+
+  /* -- Verdict / Therefore -- */
+  .verdict {
+    padding: 20px 28px;
+    background: var(--verdict-bg);
+    border-left: 4px solid var(--verdict-border);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #166534;
+  }
+
+  .verdict .tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #166534;
+    background: rgba(34,197,94,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+
+  /* -- Meta argument (overarching) -- */
+  .meta-argument {
+    margin: 64px 0 0;
+    padding: 40px 36px;
+    background: var(--navy);
+    border-radius: 8px;
+    color: #E0E8F0;
+  }
+
+  .meta-argument h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .meta-argument p {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #B0C4D8;
+    margin-bottom: 16px;
+  }
+
+  .meta-argument p:last-child { margin-bottom: 0; }
+
+  .meta-argument strong { color: #fff; }
+
+  /* -- Responsive -- */
+  @media (max-width: 768px) {
+    .cover { padding: 60px 24px; }
+    .content, .legend, .toc { padding-left: 20px; padding-right: 20px; }
+    .legend-grid { grid-template-columns: 1fr; }
+    .argument-header { flex-direction: column; gap: 6px; }
+    .claim, .evidence, .logic, .verdict { padding: 20px; }
+  }
+
+  @media print {
+    .cover { min-height: auto; padding: 40px; break-after: page; }
+    .argument { break-inside: avoid; }
+  }
+
+  /* -- Side Nav -- */
+  .side-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100vh;
+    background: #FAFBFD;
+    border-left: 1px solid var(--border-light);
+    padding: 28px 20px;
+    overflow-y: auto;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+  }
+
+  .side-nav.visible { transform: translateX(0); opacity: 1; }
+  .side-nav::-webkit-scrollbar { width: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+
+  .side-nav-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .side-nav ul { list-style: none; }
+  .side-nav li { margin-bottom: 2px; }
+
+  .side-nav a {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .side-nav a:hover { color: var(--text); background: rgba(0,0,0,0.03); }
+  .side-nav a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: rgba(34,81,255,0.05); }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 200;
+    transition: width 0.1s ease-out;
+    width: 0%;
+  }
+
+  @media (min-width: 1200px) {
+    body.nav-open .content,
+    body.nav-open .legend,
+    body.nav-open .toc {
+      max-width: 720px;
+      margin-right: calc(260px + ((100vw - 260px - 720px) / 2));
+      margin-left: calc((100vw - 260px - 720px) / 2);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .side-nav { display: none; }
+    .progress-bar { display: none; }
+  }
+
+  @media print {
+    .side-nav { display: none !important; }
+    .progress-bar { display: none !important; }
+  }
+
+  /* ── Back to home (landing page) ── */
+  .home-back {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(5, 28, 44, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: 0.04em;
+    transition: background 0.18s ease;
+  }
+  .home-back:hover { background: rgba(5,28,44,0.95); color: rgba(255,255,255,1); }
+  .home-back-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .home-back:hover .home-back-arrow { transform: translateX(-3px); }
+  @media print { .home-back { display: none !important; } }
+
+  /* ── Responsive media safety net (prevent overflow on tablet/mobile) ── */
+  img { max-width: 100%; height: auto; }
+  .chart, .exhibit, .exhibit-image-wrap, .chain { max-width: 100%; }
+
+  /* ── Sections pill (touch-only navigation) ── */
+  .sections-pill {
+    display: none;
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1001;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: rgba(5, 28, 44, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-pill-icon {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sections-pill-icon span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1px;
+  }
+  .sections-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    background: rgba(5, 28, 44, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .sections-overlay.visible { opacity: 1; pointer-events: auto; }
+  .sections-overlay-inner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 16px 16px 0 0;
+    padding: 24px 24px 32px;
+    max-height: 78vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .sections-overlay.visible .sections-overlay-inner { transform: translateY(0); }
+  .sections-overlay h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted, #888);
+    margin: 0 0 14px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light, #E5E7EB);
+  }
+  .sections-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--text-muted, #888);
+    cursor: pointer;
+    padding: 4px 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-overlay-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sections-overlay-list li { margin: 0; }
+  .sections-overlay-list a {
+    display: block;
+    padding: 13px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text, #1A1A1A);
+    text-decoration: none;
+    border-radius: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .sections-overlay-list li:last-child a { border-bottom: none; }
+  .sections-overlay-list a:active { background: rgba(34, 81, 255, 0.08); }
+  @media (hover: none) and (pointer: coarse) {
+    .sections-pill { display: inline-flex; }
+  }
+  @media print {
+    .sections-pill, .sections-overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="home-back" href="index.html"><span class="home-back-arrow">←</span>The Oracle Thesis</a>
+
+
+<!-- =========== COVER =========== -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-lines">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1>Argument<br>Architecture</h1>
+    <hr class="cover-rule">
+    <p class="cover-subtitle">
+      The Claims, Evidence, and Logic of Thesis V &mdash;<br>
+      The Compounding Stack
+    </p>
+  </div>
+  <div class="cover-bottom-rule"></div>
+</div>
+
+<!-- =========== LEGEND =========== -->
+<div class="legend">
+  <h2>How to Read This Document</h2>
+  <hr class="legend-rule">
+  <p>This document disassembles Thesis V into its argumentative skeleton. Each numbered block represents a single constructed claim. For every claim, you will see the specific evidence marshaled in its support, followed by the explicit logical reasoning that explains <em>why</em> the evidence actually proves the claim. The structure is designed to be read sequentially &mdash; later arguments build on earlier ones.</p>
+
+  <div class="legend-grid">
+    <div class="legend-item">
+      <div class="legend-swatch claim"></div>
+      <div class="legend-label">
+        <strong>Claim</strong>
+        <span>The specific assertion being made. What the thesis asks you to believe.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch evidence"></div>
+      <div class="legend-label">
+        <strong>Evidence</strong>
+        <span>The data, facts, and observations cited in support. What is actually observed.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch logic"></div>
+      <div class="legend-label">
+        <strong>Reasoning</strong>
+        <span>The logical bridge connecting evidence to claim. Why the evidence constitutes proof.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch verdict"></div>
+      <div class="legend-label">
+        <strong>Therefore</strong>
+        <span>The implication that carries forward to subsequent arguments.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========== TOC =========== -->
+<nav class="toc" id="toc-page">
+  <h2>Arguments</h2>
+  <hr class="toc-rule">
+  <ul class="toc-list">
+    <li><a href="#arg-1"><span class="toc-num">1</span><span class="toc-title">The infrastructure story is the first layer of a three-layer stack</span></a></li>
+    <li><a href="#arg-2"><span class="toc-num">2</span><span class="toc-title">Enterprises will not send their data to the model &mdash; the model must come to the data</span></a></li>
+    <li><a href="#arg-3"><span class="toc-num">3</span><span class="toc-title">The multicloud pivot is a strategic positioning move for the AI-era migration that is barely underway</span></a></li>
+    <li><a href="#arg-4"><span class="toc-num">4</span><span class="toc-title">Agents belong where the system of record already lives &mdash; and the gravity compounds</span></a></li>
+    <li><a href="#arg-5"><span class="toc-num">5</span><span class="toc-title">A single customer engagement compounds across three Oracle revenue lines</span></a></li>
+    <li><a href="#arg-6"><span class="toc-num">6</span><span class="toc-title">AI is a forced function &mdash; the customer base is telling you so</span></a></li>
+    <li><a href="#arg-7"><span class="toc-num">7</span><span class="toc-title">The compound is in the relationship between the three lines, not in any one</span></a></li>
+  </ul>
+</nav>
+
+<!-- =========== CONTENT =========== -->
+<div class="content">
+
+<!-- -------- ARGUMENT 1 -------- -->
+<div class="argument" id="arg-1">
+  <div class="argument-header">
+    <span class="argument-num">Argument 1</span>
+    <span class="argument-title">The infrastructure story is the first layer of a three-layer stack</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Thesis IV established Oracle&rsquo;s AI infrastructure position as a complete investment case on its own &mdash; ten gigawatts of contracted capacity, 243% OCI growth, a $22B forecast revision inside thirty-seven days. That story is the position. But it is also incomplete: the database and the application suite sit above the infrastructure, run on the same stack, serve the same customers, and every dollar Oracle earns at one layer creates additional consumption at the layers underneath.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Thesis IV settled the infrastructure layer on its own merits: 10 GW of contracted OCI capacity, 243% year-over-year growth, $553B in remaining performance obligations, and a $22B upward revision to the long-range plan inside thirty-seven days.</li>
+      <li>Two adjacent businesses sit directly on top of that infrastructure. The AI Database and AI Data Platform run as services on OCI. The Fusion application suite and industry suites run on the AI Database. Both layers serve the same customer base that the infrastructure layer serves.</li>
+      <li>The cross-layer linkage is architectural, not aspirational: Fusion runs on the AI Database, the AI Database runs on OCI, and OCI is the same infrastructure Oracle sells to OpenAI, Anthropic, Meta, and xAI. There is no third party between the application the customer touches and the GPU the inference runs on.</li>
+      <li>Oracle&rsquo;s October 2025 long-range plan publishes all three lines moving up in parallel: infrastructure FY26 ~$18B &rarr; FY30 $166B, AI Database and AI Data Platform ~$3B &rarr; $20B floor, applications growing mid-teens on a $16.1B base.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The natural framing treats Oracle as three separate businesses, each examined against its own peer set. That framing misses the linkage. Because Fusion runs on the AI Database and the AI Database runs on OCI, a single customer engagement generates revenue for Oracle at three layers simultaneously &mdash; a property of one integrated business, not three independent ones. Examining the segments in isolation systematically understates the whole.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The infrastructure case Thesis IV established is the floor of the Oracle investment thesis, not the ceiling. The two layers above it &mdash; the AI Database and the application suite &mdash; need to be assessed and priced as part of the same compound rather than as separate businesses.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 2 -------- -->
+<div class="argument" id="arg-2">
+  <div class="argument-header">
+    <span class="argument-num">Argument 2</span>
+    <span class="argument-title">Enterprises will not send their data to the model &mdash; the model must come to the data</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The highest-value enterprise use cases for AI require the model to reason over the enterprise&rsquo;s own operational data &mdash; the customer ledger, the contracts, the claim book, the clinical history. That data is precisely the data the enterprise has spent decades hardening against unauthorized access. Sending it to an external model is a non-starter for most enterprises and impossible for many. The model must therefore come to the data, inside the existing security perimeter.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Regulated industries &mdash; banking, healthcare, insurance, telecom, defense &mdash; cannot, by compliance obligation, export operational data outside the existing security boundary.</li>
+      <li>Oracle Database is the system of record underneath a meaningful share of those industries&rsquo; operational data: core banking ledgers, clinical records, insurance claims, airline reservations, telecom billing, manufacturing ERP.</li>
+      <li>Oracle rebuilt the database to vectorize its contents in place &mdash; translating them into the mathematical form frontier models reason over &mdash; without the data leaving the perimeter.</li>
+      <li>Oracle moved early: vector search shipped inside the production database in 2024, with the AI Database and AI Data Platform following in 2025 &mdash; ahead of most of the market on a problem the market had not yet defined.</li>
+      <li>Larry Ellison: &ldquo;Everyone is going to want to do reasoning on top of their data. I don&rsquo;t know who&rsquo;s not going to do that.&rdquo;</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Two facts produce a structural consequence. The highest-value AI reasoning is reasoning against an enterprise&rsquo;s own private operational data &mdash; context no public model can reproduce. Yet compliance and security make exporting that data infeasible at enterprise scale. The architectural answer is therefore inescapable: the reasoning has to happen where the data already sits, and Oracle already owns that substrate.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The AI Database is not a speculative product bet. It is the only architecture that satisfies both constraints the regulated enterprise buyer faces &mdash; frontier reasoning without losing control of the data &mdash; and Oracle&rsquo;s existing ownership of the substrate is what makes it the credible provider.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 3 -------- -->
+<div class="argument" id="arg-3">
+  <div class="argument-header">
+    <span class="argument-num">Argument 3</span>
+    <span class="argument-title">The multicloud pivot is a strategic positioning move for the AI-era migration that is barely underway</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Oracle&rsquo;s decision to embed Oracle Database as a first-class service inside Microsoft, Google, and AWS removed the single largest friction preventing Oracle Database customers from running the database in the cloud. It is best read as a deliberate strategic move &mdash; not a capitulation on OCI &mdash; positioned for an AI-era migration that has only just begun. The revenue response so far (1,529% / 817% / 531% across Q1&ndash;Q3 FY26) is the early response from the customers who have already started to move; the on-prem installed base behind it represents more than a decade of migration spend still to work through.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Multicloud Database revenue growth: 1,529% (Q1 FY26), 817% (Q2 FY26), 531% (Q3 FY26). Decelerating growth rates reflect a scaling base; absolute dollars are still accelerating.</li>
+      <li>Regions live by partner: Microsoft 33, Google 14, AWS 2 &rarr; 8 in a single quarter and on track for 22 by fiscal year end.</li>
+      <li>Oracle Database customers historically kept the database on-prem while running other workloads in a major public cloud. The only cloud path used to be OCI &mdash; a trade most CIOs declined.</li>
+      <li>The on-prem Oracle Database installed base supports more than a decade of migration spend; only a small fraction has reached the cloud line so far.</li>
+      <li>Enterprise AI breaks the prior on-prem equilibrium: AI workloads need to reason on operational data at cloud speed and cloud scale &mdash; conditions an on-prem footprint cannot deliver.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The conventional read is that Oracle gave up on OCI as the destination for the database. The strategic logic is the opposite: Oracle traded a sizeable on-prem-to-OCI migration for a substantially larger on-prem-to-AI-cloud-database one, available wherever the customer already operates. The friction is gone, the AI-era workload is bigger than what lived on-prem, and the binding constraint on revenue is now operational &mdash; how fast regions can be energized &mdash; rather than commercial.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The multicloud line should be read as the early stage of a multi-year migration the AI inflection has made unavoidable for Oracle&rsquo;s installed base. Regions-live is the leading indicator for revenue, and customer-side pressure is now compounding on top of an Oracle-side investment that has been ready for years.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 4 -------- -->
+<div class="argument" id="arg-4">
+  <div class="argument-header">
+    <span class="argument-num">Argument 4</span>
+    <span class="argument-title">Agents belong where the system of record already lives &mdash; and the gravity compounds</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    If the AI Database is the layer where models reason on enterprise data, the application suite is the layer where agents act on it. Agents need to act on operational data with the same security, audit trail, and reliability as the human workflows they replace. Oracle&rsquo;s Fusion and industry suites already hold the operational core of entire industries. Three sources of agent gravity &mdash; operational data, institutional memory, and cross-customer pattern recognition &mdash; compound on top of that footprint and make Oracle&rsquo;s position increasingly hard to dislodge.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Fusion agent count: 100 committed (Oct 2024 CloudWorld) &rarr; 600+ (Oct 2025 Financial Analyst Meeting) &rarr; 1,000+ in Fusion alone (Q3 FY26 earnings call), with hundreds more in the banking suite. Oracle overshot its own commitment by roughly 6&times; in twelve months and the count nearly doubled again in the following five.</li>
+      <li>AI Agent Studio (shipped inside Fusion) lets customers build agents on Oracle&rsquo;s stack. Agent Marketplace (October 2025 Financial Analyst Meeting) has twenty-four partners signed on. Each customer-built and partner-built agent runs on Oracle&rsquo;s stack alongside Oracle&rsquo;s shipped agents.</li>
+      <li>Roughly 30,000 engineers &mdash; an organization larger than the engineering organization at most major technology companies, equipped with the AI coding tools covered in Thesis II &mdash; is what produces this agent-shipping cadence.</li>
+      <li>Three sources of gravity compound on top of the agent install base: operational-data gravity (native, secure, audited access inside the system of record); institutional-memory gravity (an embedded agent learns exceptions, approval patterns, and customer quirks no foundation model ships with); and cross-customer-pattern gravity (Oracle&rsquo;s vantage across thousands of enterprises lets agents ship with distilled operating knowledge encoded into their defaults).</li>
+      <li>Mike Sicilia, Co-CEO of Oracle: &ldquo;Data gravity matters here. Mission-critical data gravity matters even more.&rdquo;</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>An agent is only as useful as the operational data it can reach. The three sources of gravity compound: operational-data access makes the agent useful at deployment, institutional memory makes it harder to substitute over time, and cross-customer pattern recognition sharpens Oracle&rsquo;s defaults. Customer- and partner-built agents add to that gravity rather than diluting it. The 6&times; overshoot is the early-stage outcome of a structural advantage Oracle owns and competitors do not.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Agents are not a feature Oracle is racing to ship. They are the logical consequence of Oracle owning the operational data layer &mdash; and the position gets harder to dislodge with every turn of the customer-, partner-, and platform-driven gravity loop.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 5 -------- -->
+<div class="argument" id="arg-5">
+  <div class="argument-header">
+    <span class="argument-num">Argument 5</span>
+    <span class="argument-title">A single customer engagement compounds across three Oracle revenue lines</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Oracle is the only enterprise application vendor whose application revenue, database revenue, and infrastructure revenue all flow into the same income statement. A Fortune 500 customer renewing Fusion ERP, turning on the embedded agents, and letting those agents reason through the AI Database onto OCI compute generates revenue for Oracle at three layers from a single engagement. No competitor has this property. It is vertical integration in the financial sense, not the marketing sense.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Fusion runs on the AI Database; the AI Database runs on OCI; OCI is the same infrastructure Oracle sells to OpenAI, Anthropic, Meta, and xAI. Application, database, and infrastructure revenue all flow into Oracle&rsquo;s income statement.</li>
+      <li>No competing enterprise application vendor owns the layers underneath. Salesforce, Workday, and SAP sell at the application layer, but the database queries and the underlying compute their AI features generate accrue to third parties &mdash; AWS, Azure, and whichever database vendor sits behind the application.</li>
+      <li>Oracle&rsquo;s AI Data Platform vectorizes the customer&rsquo;s data inside Oracle&rsquo;s own infrastructure; the frontier models the platform reaches in most cases also run on OCI under contract with the labs.</li>
+      <li>Oracle&rsquo;s Fusion suite ships 1,000-plus AI agents at no additional price &mdash; a commercial choice that maximizes adoption and converts every adoption event into consumption Oracle captures at the database and infrastructure layers.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The economics of an AI feature embedded in an enterprise application accrue to whoever owns the compute underneath it. Oracle owns its stack; competitors do not. The asymmetry is sharpened by Oracle&rsquo;s pricing choice &mdash; agents ship in the standard subscription, which pushes the revenue into consumption rather than one-time SKU sales. Same customer engagement, same adoption, materially different vendor outcome &mdash; and the difference compounds for as long as Oracle owns the stack underneath.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Every customer engagement at the application layer is also a database engagement and an infrastructure engagement for Oracle. The compound does not exist for any other enterprise software vendor &mdash; and it is the specific structural reason the three Oracle businesses should be valued as one.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 6 -------- -->
+<div class="argument" id="arg-6">
+  <div class="argument-header">
+    <span class="argument-num">Argument 6</span>
+    <span class="argument-title">AI is a forced function &mdash; the customer base is telling you so</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The cloud migration of the next five years will not be the IT-modernization migration of the last ten. It will be a migration driven by AI necessity &mdash; the enterprise has to solve a cloud-readiness problem it has been deferring because its AI strategy now depends on it. The NTT DATA survey of 2,300+ senior decision-makers provides an unusually direct view into how the enterprise reads its own situation: 99% say AI has increased their need for cloud, 88% say current investment puts AI at risk, 84% report flat cloud spend, and only 14% describe themselves as &ldquo;cloud-evolved.&rdquo;
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>NTT DATA early-2026 survey, N = 2,300+ senior decision-makers: 99% say AI has increased their need for cloud, 88% say current investment puts AI at risk, 84% report flat cloud spend, only 14% describe themselves as &ldquo;cloud-evolved.&rdquo;</li>
+      <li>The survey is third-party, customer-side, and covers a representative cross-section of global enterprises &mdash; not an Oracle-commissioned data point.</li>
+      <li>Oracle&rsquo;s current trajectory &mdash; 531% multicloud database growth in Q3 FY26 and 2,000-plus Fusion / industry go-lives in a single quarter &mdash; is the early response from the segment of the market that has already begun to act.</li>
+      <li>Cloud migration for Oracle customers specifically delivers a several-fold annual revenue lift versus on-premise support contracts.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The last decade of cloud migration was pulled by IT-modernization economics on budget-cycle timelines. The next phase runs on a different force: the enterprise has committed externally to an AI strategy and now has to close a cloud-readiness gap to execute it. When the question shifts from &ldquo;should we modernize?&rdquo; to &ldquo;is our AI strategy at risk?&rdquo;, the tempo changes &mdash; and Oracle is positioned to receive that accelerated migration at three layers simultaneously.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The migration that already powers Oracle&rsquo;s growth is about to accelerate, not decelerate &mdash; driven by a force the customer cannot defer to next year&rsquo;s budget. Oracle&rsquo;s three businesses all compound on the volume of customers being pulled through that accelerated migration.
+  </div>
+</div>
+
+
+<!-- -------- ARGUMENT 7 -------- -->
+<div class="argument" id="arg-7">
+  <div class="argument-header">
+    <span class="argument-num">Argument 7</span>
+    <span class="argument-title">The compound is in the relationship between the three lines, not in any one</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The three Oracle businesses &mdash; infrastructure (FY26 $18B &rarr; FY30 $166B), AI Database and AI Data Platform (FY26 $3B &rarr; FY30 $20B floor), and applications (mid-teens steady growth on a $16.1B base) &mdash; are not three independent lines. Each line contributes revenue to Oracle. Each line also contributes consumption to the line beneath it. The compound is not visible in any single line; it is visible in the relationship between them, and that relationship is the specific structural property the market has not yet priced.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Infrastructure (OCI): FY26 ~$18B &rarr; FY30 $166B per Oracle&rsquo;s October 2025 long-range plan &mdash; roughly 75% of FY30 total revenue, on a forecast Oracle has already revised upward once.</li>
+      <li>AI Database and AI Data Platform: FY26 ~$3B &rarr; FY30 $20B floor. Inference revenue is excluded by Oracle&rsquo;s own disclosure and sits on top of the $20B.</li>
+      <li>Applications: $16.1B annualized run rate growing mid-teens, with 2,000-plus Fusion / industry go-lives in Q3 FY26 alone and deferred revenue running ahead of in-quarter revenue.</li>
+      <li>Each Fusion go-live is an entry point that pulls database consumption (AI Database queries) and infrastructure consumption (OCI inference) behind it &mdash; indefinitely.</li>
+      <li>Each additional AI Database customer opens a channel through which inference revenue flows to OCI, expanding the infrastructure line.</li>
+      <li>The linkage is the architectural property established in earlier arguments &mdash; vertical integration in the financial sense.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Standard segment-level valuation asks what each business is worth on its own trajectory. That question treats the three lines as independent when each generates demand for the others &mdash; applications adoption pulls database queries, database queries pull OCI inference, and the published database forecast itself excludes the inference revenue the platform is designed to generate. The correct frame is composite, not additive: what the whole is worth when every engagement at the top generates consumption underneath.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Oracle should be priced as one vertically integrated compound &mdash; three linked revenue lines that share a single technology stack and a shared enterprise footprint, where each line feeds the others. The gap between the compound valuation and the sum-of-segments valuation is the specific mispricing this thesis asserts.
+  </div>
+</div>
+
+
+<!-- -------- META ARGUMENT -------- -->
+<div class="meta-argument">
+  <h2>The Overarching Argument</h2>
+  <p>Thesis IV settled the infrastructure layer. Thesis V extends the case one layer up and one layer up again: Oracle owns the substrate where regulated operational data sits (Arg 2), the multicloud pivot has put that database in front of an AI-era migration that has barely begun (Arg 3), Fusion and the industry suites hold the operational core of entire industries with agents compounding on three sources of gravity (Arg 4), and every customer engagement generates revenue for Oracle at three layers simultaneously (Arg 5). The enterprise itself now signals that AI has turned cloud migration into a strategic necessity (Arg 6), making the trajectory unavoidable.</p>
+  <p>Oracle should be valued as one compound (Arg 7), not three independent businesses. The market is still pricing each line in isolation; the investment is the gap.</p>
+</div>
+
+</div><!-- /content -->
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progress-bar"></div>
+
+<!-- Sticky Side Navigation -->
+<aside class="side-nav" id="side-nav">
+  <div class="side-nav-title">Arguments</div>
+  <ul>
+    <li><a href="#arg-1" data-target="arg-1">1. Three-Layer Stack</a></li>
+    <li><a href="#arg-2" data-target="arg-2">2. Model to the Data</a></li>
+    <li><a href="#arg-3" data-target="arg-3">3. Multicloud Pivot</a></li>
+    <li><a href="#arg-4" data-target="arg-4">4. Agents in the Suite</a></li>
+    <li><a href="#arg-5" data-target="arg-5">5. Three Revenue Lines</a></li>
+    <li><a href="#arg-6" data-target="arg-6">6. Forced Function</a></li>
+    <li><a href="#arg-7" data-target="arg-7">7. Compound, Not Lines</a></li>
+  </ul>
+</aside>
+
+<script>
+(function() {
+  const sideNav = document.getElementById('side-nav');
+  const progressBar = document.getElementById('progress-bar');
+  const navLinks = sideNav.querySelectorAll('a[data-target]');
+  const cover = document.querySelector('.cover');
+
+  const sectionIds = Array.from(navLinks).map(a => a.dataset.target);
+  const sectionEls = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  // ── Cursor-proximity nav (opens only when cursor approaches the right edge) ──
+  let isArmed = false;      // true once the user has scrolled past the cover
+  let isHovered = false;    // true when the cursor is near the right edge / over the nav
+  const HOVER_ZONE = 200;    // px from the right edge that triggers opening
+
+  function applyNavVisibility() {
+    if (isArmed && isHovered) {
+      sideNav.classList.add('visible');
+    } else {
+      sideNav.classList.remove('visible');
+    }
+  }
+
+  function checkNavVisibility() {
+    const coverBottom = cover.getBoundingClientRect().bottom;
+    isArmed = coverBottom < 0;
+    if (!isArmed) isHovered = false;
+    applyNavVisibility();
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isArmed) return;
+    const isOpen = sideNav.classList.contains('visible');
+    const threshold = isOpen
+      ? window.innerWidth - sideNav.offsetWidth
+      : window.innerWidth - HOVER_ZONE;
+    const shouldHover = e.clientX >= threshold;
+    if (shouldHover !== isHovered) {
+      isHovered = shouldHover;
+      applyNavVisibility();
+    }
+  });
+
+  document.addEventListener('mouseleave', function() {
+    if (isHovered) {
+      isHovered = false;
+      applyNavVisibility();
+    }
+  });
+
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  function updateActive() {
+    const mid = window.scrollY + window.innerHeight * 0.35;
+    let active = null;
+    for (const el of sectionEls) {
+      if (el.offsetTop <= mid) active = el;
+    }
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (active) {
+      const link = sideNav.querySelector(`a[data-target="${active.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  }
+
+  function onScroll() {
+    checkNavVisibility();
+    updateProgress();
+    updateActive();
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+
+
+<!-- Touch-only Sections pill -->
+<button class="sections-pill" id="sections-pill" aria-label="Open sections">
+  <span class="sections-pill-icon"><span></span><span></span><span></span></span>
+  Sections
+</button>
+<div class="sections-overlay" id="sections-overlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sections-overlay-inner">
+    <button class="sections-close" id="sections-close" aria-label="Close sections">&times;</button>
+    <h3>Sections</h3>
+    <ul class="sections-overlay-list" id="sections-overlay-list"></ul>
+  </div>
+</div>
+<script>
+(function() {
+  const pill = document.getElementById('sections-pill');
+  const overlay = document.getElementById('sections-overlay');
+  const overlayList = document.getElementById('sections-overlay-list');
+  const closeBtn = document.getElementById('sections-close');
+  const sideNav = document.getElementById('side-nav');
+  if (!pill || !overlay || !overlayList || !sideNav) return;
+
+  const sideLinks = sideNav.querySelectorAll('a[data-target]');
+  sideLinks.forEach(link => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + link.dataset.target;
+    a.dataset.target = link.dataset.target;
+    a.textContent = link.textContent.trim();
+    li.appendChild(a);
+    overlayList.appendChild(li);
+  });
+
+  function openOverlay() {
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeOverlay() {
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  pill.addEventListener('click', openOverlay);
+  closeBtn.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  overlayList.addEventListener('click', function(e) {
+    const a = e.target.closest('a[data-target]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.dataset.target);
+    if (target) {
+      closeOverlay();
+      setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 140);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && overlay.classList.contains('visible')) closeOverlay();
+  });
+})();
+</script>
+
+</body>
+</html>

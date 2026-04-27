@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Oracle Thesis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
+  :root {
+    --navy: #051C2C;
+    --dark-blue: #0B3D6B;
+    --accent: #2251FF;
+    --text: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --bg-warm: #FAFAF8;
+    --border-light: #E5E7EB;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    background: var(--bg-warm);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 120px 40px 100px;
+  }
+
+  .home {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* ── Title block ── */
+  .home-title {
+    text-align: center;
+    margin-bottom: 96px;
+  }
+
+  .home-title h1 {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: clamp(2.4rem, 5.2vw, 3.5rem);
+    color: var(--navy);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin-bottom: 28px;
+  }
+
+  .home-rule {
+    width: 56px;
+    height: 2px;
+    background: var(--accent);
+    border: none;
+    margin: 0 auto 32px;
+  }
+
+  .home-thesis-line {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ── Section label ── */
+  .section-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    margin-bottom: 36px;
+  }
+
+  /* ── Theses list ── */
+  .thesis-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 88px 0;
+  }
+
+  .thesis-item {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    column-gap: 20px;
+    padding: 28px 0;
+  }
+
+  .thesis-item + .thesis-item {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .thesis-numeral {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    padding-top: 6px;
+  }
+
+  .thesis-link {
+    text-decoration: none;
+    color: var(--navy);
+    display: block;
+  }
+
+  .thesis-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--navy);
+    line-height: 1.25;
+    margin-bottom: 10px;
+    transition: color 0.18s ease;
+  }
+
+  .thesis-link:hover .thesis-title { color: var(--accent); }
+
+  .thesis-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .architecture-link {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.18s ease;
+  }
+
+  .architecture-link:hover { color: var(--accent); }
+
+  .architecture-link .arrow {
+    display: inline-block;
+    margin-right: 8px;
+    transition: transform 0.2s ease;
+  }
+
+  .architecture-link:hover .arrow { transform: translateX(2px); }
+
+  /* ── Section divider ── */
+  .section-divider {
+    width: 56px;
+    height: 1px;
+    background: var(--border-light);
+    border: none;
+    margin: 0 0 40px 0;
+  }
+
+  /* ── Supporting volumes ── */
+  .volume-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .volume-item {
+    padding: 22px 0;
+  }
+
+  .volume-item + .volume-item {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .volume-link {
+    display: block;
+    text-decoration: none;
+    color: var(--navy);
+  }
+
+  .volume-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--navy);
+    margin-bottom: 6px;
+    transition: color 0.18s ease;
+  }
+
+  .volume-link:hover .volume-title { color: var(--accent); }
+
+  .volume-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* ── Footer ── */
+  .home-footer {
+    text-align: center;
+    margin-top: 96px;
+    padding-top: 32px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    body { padding: 72px 24px 56px; }
+    .home-title { margin-bottom: 64px; }
+    .thesis-item { grid-template-columns: 40px 1fr; column-gap: 14px; padding: 24px 0; }
+    .thesis-title { font-size: 1.18rem; }
+    .thesis-subtitle { font-size: 0.94rem; }
+    .home-thesis-line { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<main class="home">
+
+  <!-- ═══════════ TITLE ═══════════ -->
+  <header class="home-title">
+    <h1>The Oracle Thesis</h1>
+    <hr class="home-rule">
+    <p class="home-thesis-line">
+      Oracle is leveraging the insatiable demand for AI to reinvent itself &mdash; and the stock will multiply once the market accepts a reality already in motion.
+    </p>
+  </header>
+
+  <!-- ═══════════ THE FIVE THESES ═══════════ -->
+  <h2 class="section-label">The Five Theses</h2>
+
+  <ol class="thesis-list">
+
+    <li class="thesis-item">
+      <div class="thesis-numeral">I.</div>
+      <div>
+        <a class="thesis-link" href="The_Architecture_of_Intelligence.html">
+          <div class="thesis-title">The Architecture of Intelligence</div>
+          <div class="thesis-subtitle">How large language models work, how they learn, and why the compute arms race has no off-ramp.</div>
+        </a>
+        <a class="architecture-link" href="Argument_Architecture_Thesis_I.html"><span class="arrow">&rarr;</span>Argument Architecture</a>
+      </div>
+    </li>
+
+    <li class="thesis-item">
+      <div class="thesis-numeral">II.</div>
+      <div>
+        <a class="thesis-link" href="The_Inference_Inflection.html">
+          <div class="thesis-title">The Inference Inflection</div>
+          <div class="thesis-subtitle">Why compute demand is just getting started.</div>
+        </a>
+        <a class="architecture-link" href="Argument_Architecture_Thesis_II.html"><span class="arrow">&rarr;</span>Argument Architecture</a>
+      </div>
+    </li>
+
+    <li class="thesis-item">
+      <div class="thesis-numeral">III.</div>
+      <div>
+        <a class="thesis-link" href="The_Factory_Floor.html">
+          <div class="thesis-title">The Factory Floor of the AI Economy</div>
+          <div class="thesis-subtitle">AI data centers, the infrastructure stack, and the structural case for compute supply.</div>
+        </a>
+        <a class="architecture-link" href="Argument_Architecture_Thesis_III.html"><span class="arrow">&rarr;</span>Argument Architecture</a>
+      </div>
+    </li>
+
+    <li class="thesis-item">
+      <div class="thesis-numeral">IV.</div>
+      <div>
+        <a class="thesis-link" href="The_Neutral_Hyperscaler.html">
+          <div class="thesis-title">The Neutral Hyperscaler</div>
+          <div class="thesis-subtitle">Oracle, the $550 billion reservation book, and the cascade from paper to power.</div>
+        </a>
+        <a class="architecture-link" href="Argument_Architecture_Thesis_IV.html"><span class="arrow">&rarr;</span>Argument Architecture</a>
+      </div>
+    </li>
+
+    <li class="thesis-item">
+      <div class="thesis-numeral">V.</div>
+      <div>
+        <a class="thesis-link" href="The_Compounding_Stack.html">
+          <div class="thesis-title">The Compounding Stack</div>
+          <div class="thesis-subtitle">Oracle&rsquo;s database and applications, and how one customer compounds into three revenue lines.</div>
+        </a>
+        <a class="architecture-link" href="Argument_Architecture_Thesis_V.html"><span class="arrow">&rarr;</span>Argument Architecture</a>
+      </div>
+    </li>
+
+  </ol>
+
+  <!-- ═══════════ SUPPORTING VOLUMES ═══════════ -->
+  <h2 class="section-label">Supporting Volumes</h2>
+  <hr class="section-divider">
+
+  <ul class="volume-list">
+
+    <li class="volume-item">
+      <a class="volume-link" href="Practitioner_Validation.html">
+        <div class="volume-title">Practitioner Validation</div>
+        <div class="volume-subtitle">Voices from the field &mdash; how eighteen operators independently reinforce the five-thesis architecture.</div>
+      </a>
+    </li>
+
+    <li class="volume-item">
+      <a class="volume-link" href="Risks_and_Mitigants.html">
+        <div class="volume-title">Risks &amp; Mitigants</div>
+        <div class="volume-subtitle">The skeptic&rsquo;s case &mdash; tested against the record.</div>
+      </a>
+    </li>
+
+    <li class="volume-item">
+      <a class="volume-link" href="Forecast_and_Valuation.html">
+        <div class="volume-title">Forecast &amp; Valuation</div>
+        <div class="volume-subtitle">Direction over precision &mdash; a baseline for a business being transformed.</div>
+      </a>
+    </li>
+
+  </ul>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="home-footer">
+    Pragmatic Capital Management, LP
+  </footer>
+
+</main>
+
+</body>
+</html>

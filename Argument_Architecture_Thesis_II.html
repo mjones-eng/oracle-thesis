@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argument Architecture — Thesis II</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap');
+
+  :root {
+    --navy: #051C2C;
+    --dark-blue: #0B3D6B;
+    --accent: #2251FF;
+    --teal: #027B8E;
+    --text: #1A1A1A;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --bg: #FFFFFF;
+    --bg-warm: #FAFAF8;
+    --bg-sidebar: #F0F3F7;
+    --border-light: #E5E7EB;
+    --claim-bg: #051C2C;
+    --evidence-bg: #F5F8FC;
+    --logic-bg: #FFFBF0;
+    --logic-border: #D4A017;
+    --verdict-bg: #F0FFF4;
+    --verdict-border: #22C55E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    background: #243a5e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(135deg, rgba(34,81,255,0.08) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(2,123,142,0.06) 0%, transparent 50%);
+  }
+
+  .cover-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .cover-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 48px;
+  }
+
+  .cover-lines span {
+    display: block;
+    height: 1.5px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .cover-lines span:nth-child(1) { width: 120px; }
+  .cover-lines span:nth-child(2) { width: 180px; }
+  .cover-lines span:nth-child(3) { width: 240px; }
+  .cover-lines span:nth-child(4) { width: 300px; }
+  .cover-lines span:nth-child(5) { width: 360px; }
+
+  .cover h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+
+  .cover-rule {
+    width: 180px;
+    height: 3px;
+    background: #e2e6ec;
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #8EAFC4;
+    line-height: 1.5;
+    margin-bottom: 80px;
+  }
+
+  .cover-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #6A8499;
+    line-height: 1.8;
+  }
+
+  .cover-meta strong { color: #8EAFC4; font-weight: 500; }
+
+  .cover-bottom-rule {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 40px 20px;
+  }
+
+  .legend h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .legend-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .legend p {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--bg-warm);
+    border: 1px solid var(--border-light);
+  }
+
+  .legend-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .legend-swatch.claim { background: var(--claim-bg); }
+  .legend-swatch.evidence { background: var(--accent); }
+  .legend-swatch.logic { background: var(--logic-border); }
+  .legend-swatch.verdict { background: var(--verdict-border); }
+
+  .legend-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .legend-label strong {
+    display: block;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .legend-label span {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+  }
+
+  .toc h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .toc-rule {
+    width: 100%;
+    height: 2px;
+    background: var(--navy);
+    margin-bottom: 24px;
+    border: none;
+  }
+
+  .toc-list { list-style: none; }
+
+  .toc-list li {
+    font-family: 'Inter', sans-serif;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .toc-list a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.15s;
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+  }
+  .toc-list a:hover { color: var(--accent); }
+
+  .toc-num {
+    width: 32px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .toc-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  /* ── Main Content ── */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* ── Argument Block ── */
+  .argument {
+    margin: 56px 0 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .argument-header {
+    background: var(--navy);
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .argument-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .argument-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  /* ── Claim ── */
+  .claim {
+    padding: 24px 28px;
+    background: #0A2540;
+    color: #E0E8F0;
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .claim .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8EAFC4;
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  /* ── Evidence ── */
+  .evidence {
+    padding: 24px 28px;
+    background: var(--evidence-bg);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .evidence .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(34,81,255,0.08);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .evidence ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .evidence li {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 8px 0 8px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .evidence li:last-child { border-bottom: none; }
+
+  .evidence li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .evidence .source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* ── Logic ── */
+  .logic {
+    padding: 24px 28px;
+    background: var(--logic-bg);
+    border-left: 4px solid var(--logic-border);
+  }
+
+  .logic .tag {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #92700C;
+    background: rgba(212,160,23,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+
+  .logic p {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .logic p:last-child { margin-bottom: 0; }
+
+  /* ── Verdict / Therefore ── */
+  .verdict {
+    padding: 20px 28px;
+    background: var(--verdict-bg);
+    border-left: 4px solid var(--verdict-border);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #166534;
+  }
+
+  .verdict .tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #166534;
+    background: rgba(34,197,94,0.12);
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+
+  /* ── Chain connector ── */
+  .chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  }
+
+  .chain-line {
+    width: 2px;
+    height: 32px;
+    background: var(--border-light);
+  }
+
+  .chain-arrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0 16px;
+  }
+
+  /* ── Meta argument (overarching) ── */
+  .meta-argument {
+    margin: 64px 0 0;
+    padding: 40px 36px;
+    background: var(--navy);
+    border-radius: 8px;
+    color: #E0E8F0;
+  }
+
+  .meta-argument h2 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .meta-argument p {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #B0C4D8;
+    margin-bottom: 16px;
+  }
+
+  .meta-argument p:last-child { margin-bottom: 0; }
+
+  .meta-argument strong { color: #fff; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .cover { padding: 60px 24px; }
+    .content, .legend, .toc { padding-left: 20px; padding-right: 20px; }
+    .legend-grid { grid-template-columns: 1fr; }
+    .argument-header { flex-direction: column; gap: 6px; }
+    .claim, .evidence, .logic, .verdict { padding: 20px; }
+  }
+
+  @media print {
+    .cover { min-height: auto; padding: 40px; break-after: page; }
+    .argument { break-inside: avoid; }
+  }
+
+  /* ── Side Nav ── */
+  .side-nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100vh;
+    background: #FAFBFD;
+    border-left: 1px solid var(--border-light);
+    padding: 28px 20px;
+    overflow-y: auto;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+  }
+
+  .side-nav.visible { transform: translateX(0); opacity: 1; }
+  .side-nav::-webkit-scrollbar { width: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+
+  .side-nav-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .side-nav ul { list-style: none; }
+  .side-nav li { margin-bottom: 2px; }
+
+  .side-nav a {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .side-nav a:hover { color: var(--text); background: rgba(0,0,0,0.03); }
+  .side-nav a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: rgba(34,81,255,0.05); }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 200;
+    transition: width 0.1s ease-out;
+    width: 0%;
+  }
+
+  @media (min-width: 1200px) {
+    body.nav-open .content,
+    body.nav-open .legend,
+    body.nav-open .toc {
+      max-width: 720px;
+      margin-right: calc(260px + ((100vw - 260px - 720px) / 2));
+      margin-left: calc((100vw - 260px - 720px) / 2);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .side-nav { display: none; }
+    .progress-bar { display: none; }
+  }
+
+  @media print {
+    .side-nav { display: none !important; }
+    .progress-bar { display: none !important; }
+  }
+
+  /* ── Back to home (landing page) ── */
+  .home-back {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(5, 28, 44, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 6px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: 0.04em;
+    transition: background 0.18s ease;
+  }
+  .home-back:hover { background: rgba(5,28,44,0.95); color: rgba(255,255,255,1); }
+  .home-back-arrow { display: inline-block; transition: transform 0.18s ease; }
+  .home-back:hover .home-back-arrow { transform: translateX(-3px); }
+  @media print { .home-back { display: none !important; } }
+
+  /* ── Responsive media safety net (prevent overflow on tablet/mobile) ── */
+  img { max-width: 100%; height: auto; }
+  .chart, .exhibit, .exhibit-image-wrap, .chain { max-width: 100%; }
+
+  /* ── Sections pill (touch-only navigation) ── */
+  .sections-pill {
+    display: none;
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1001;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: rgba(5, 28, 44, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.95);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-pill-icon {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sections-pill-icon span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1px;
+  }
+  .sections-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    background: rgba(5, 28, 44, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .sections-overlay.visible { opacity: 1; pointer-events: auto; }
+  .sections-overlay-inner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 16px 16px 0 0;
+    padding: 24px 24px 32px;
+    max-height: 78vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .sections-overlay.visible .sections-overlay-inner { transform: translateY(0); }
+  .sections-overlay h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted, #888);
+    margin: 0 0 14px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light, #E5E7EB);
+  }
+  .sections-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--text-muted, #888);
+    cursor: pointer;
+    padding: 4px 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sections-overlay-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .sections-overlay-list li { margin: 0; }
+  .sections-overlay-list a {
+    display: block;
+    padding: 13px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text, #1A1A1A);
+    text-decoration: none;
+    border-radius: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .sections-overlay-list li:last-child a { border-bottom: none; }
+  .sections-overlay-list a:active { background: rgba(34, 81, 255, 0.08); }
+  @media (hover: none) and (pointer: coarse) {
+    .sections-pill { display: inline-flex; }
+  }
+  @media print {
+    .sections-pill, .sections-overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="home-back" href="index.html"><span class="home-back-arrow">←</span>The Oracle Thesis</a>
+
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-lines">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1>Argument<br>Architecture</h1>
+    <hr class="cover-rule">
+    <p class="cover-subtitle">
+      The Claims, Evidence, and Logic of Thesis II &mdash;<br>
+      The Inference Inflection
+    </p>
+  </div>
+  <div class="cover-bottom-rule"></div>
+</div>
+
+<!-- ═══════════ LEGEND ═══════════ -->
+<div class="legend">
+  <h2>How to Read This Document</h2>
+  <hr class="legend-rule">
+  <p>This document disassembles Thesis II into its argumentative skeleton. Each numbered block represents a single constructed claim. For every claim, you will see the specific evidence marshaled in its support, followed by the explicit logical reasoning that explains <em>why</em> the evidence actually proves the claim. The structure is designed to be read sequentially &mdash; later arguments build on earlier ones.</p>
+
+  <div class="legend-grid">
+    <div class="legend-item">
+      <div class="legend-swatch claim"></div>
+      <div class="legend-label">
+        <strong>Claim</strong>
+        <span>The specific assertion being made. What the thesis asks you to believe.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch evidence"></div>
+      <div class="legend-label">
+        <strong>Evidence</strong>
+        <span>The data, facts, and observations cited in support. What is actually observed.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch logic"></div>
+      <div class="legend-label">
+        <strong>Reasoning</strong>
+        <span>The logical bridge connecting evidence to claim. Why the evidence constitutes proof.</span>
+      </div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch verdict"></div>
+      <div class="legend-label">
+        <strong>Therefore</strong>
+        <span>The implication that carries forward to subsequent arguments.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOC ═══════════ -->
+<nav class="toc" id="toc-page">
+  <h2>Arguments</h2>
+  <hr class="toc-rule">
+  <ul class="toc-list">
+    <li><a href="#arg-1"><span class="toc-num">1</span><span class="toc-title">Inference &mdash; not training &mdash; is the dominant and growing claim on compute</span></a></li>
+    <li><a href="#arg-2"><span class="toc-num">2</span><span class="toc-title">The per-query cost of intelligence is escalating structurally</span></a></li>
+    <li><a href="#arg-3"><span class="toc-num">3</span><span class="toc-title">Chat establishes a rising floor of inference demand</span></a></li>
+    <li><a href="#arg-4"><span class="toc-num">4</span><span class="toc-title">API usage multiplies inference demand beyond human speed</span></a></li>
+    <li><a href="#arg-5"><span class="toc-num">5</span><span class="toc-title">Agents represent a step-function increase in per-task compute</span></a></li>
+    <li><a href="#arg-6"><span class="toc-num">6</span><span class="toc-title">Inference cost declines drive demand expansion, not contraction</span></a></li>
+    <li><a href="#arg-7"><span class="toc-num">7</span><span class="toc-title">Token volume growth confirms demand is accelerating at unprecedented scale</span></a></li>
+    <li><a href="#arg-8"><span class="toc-num">8</span><span class="toc-title">User and developer adoption is expanding the demand surface exponentially</span></a></li>
+    <li><a href="#arg-9"><span class="toc-num">9</span><span class="toc-title">Enterprise adoption is early, accelerating, and inference-intensive</span></a></li>
+    <li><a href="#arg-10"><span class="toc-num">10</span><span class="toc-title">Revenue trajectories at frontier labs directly proxy inference demand</span></a></li>
+    <li><a href="#arg-11"><span class="toc-num">11</span><span class="toc-title">The enterprise workload opportunity is the largest and most durable demand source</span></a></li>
+    <li><a href="#arg-12"><span class="toc-num">12</span><span class="toc-title">AI coding tools are the hidden strategic channel into enterprise compute</span></a></li>
+    <li><a href="#arg-13"><span class="toc-num">13</span><span class="toc-title">The consulting ecosystem systematically converts interest into deployed inference</span></a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ CONTENT ═══════════ -->
+<div class="content">
+
+<!-- ──────── ARGUMENT 1 ──────── -->
+<div class="argument" id="arg-1">
+  <div class="argument-header">
+    <span class="argument-num">Argument 1</span>
+    <span class="argument-title">Inference &mdash; not training &mdash; is the dominant and growing claim on compute</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Training costs are enormous but bounded &mdash; a one-time capex event per model generation. Inference costs scale with every user, every query, and every application, continuously and without ceiling. Inference already accounts for the majority of AI workload and its share is widening.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Training produces a static artifact: a set of weights frozen at a point in time. It happens once per model generation.</li>
+      <li>Inference runs every time someone uses the model &mdash; a forward pass through every layer, token by token, for every question answered, every line of code generated, every agent action taken.</li>
+      <li>Inference already accounts for the majority of AI workload on hyperscaler infrastructure, and the ratio is widening.</li>
+      <li>Altman stated: &ldquo;Most of what we&rsquo;re building out at this point is the inference.&rdquo;</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The asymmetry is structural, not incidental. Training costs scale with how many models you build &mdash; a finite, episodic number. Inference costs scale with how many people use them, how often, and how much computation each request demands. These are continuous, unbounded variables. As the number of users, applications, and per-query compute all grow simultaneously, inference becomes the dominant and ever-increasing claim on the world&rsquo;s AI compute infrastructure. Training is the factory construction. Inference is the assembly line that never stops.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The future of AI compute demand is overwhelmingly an inference story. Any analysis of compute needs that focuses primarily on training misses the larger, faster-growing, and structurally unbounded portion of demand.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 2 ──────── -->
+<div class="argument" id="arg-2">
+  <div class="argument-header">
+    <span class="argument-num">Argument 2</span>
+    <span class="argument-title">The per-query cost of intelligence is escalating structurally</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Even if users, requests, and tasks held perfectly flat, total inference compute would still be growing &mdash; because each generation of model architecture consumes more compute per response. This is the ever-present multiplier underneath every demand trend.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Chain-of-thought reasoning: a question that once generated 300 tokens now generates 300 visible tokens plus 5,000 to 50,000 reasoning tokens that consume GPU cycles but never appear to the user. Same useful output, an order of magnitude more compute.</li>
+      <li>Tree-of-thought strategies branch into multiple parallel reasoning paths, generating and discarding entire sequences. Verification loops run inference on inference.</li>
+      <li>Gemini Flash 2.5 uses roughly 17&times; more tokens per request than its predecessor.</li>
+      <li>The research trajectory points explicitly toward architectures that trade more inference compute for better results. Models get smarter because they consume more compute at inference time.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>This is not a one-time step change. It is a continuous escalation baked into the direction of AI research. Every improvement in model capability is being achieved by scaling computation at inference time &mdash; test-time compute. The models are not getting cheaper to run as they get smarter; they are getting more expensive per query <em>because</em> they are getting smarter. This escalating per-query cost acts as a hidden multiplier on every other demand driver: every new user, every new application, every new modality of consumption runs on a treadmill that is itself accelerating.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Per-query compute intensity is a structural growth driver independent of user growth. It compounds with every other demand factor, meaning total inference compute grows faster than any single metric &mdash; users, queries, or applications &mdash; would suggest in isolation.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 3 ──────── -->
+<div class="argument" id="arg-3">
+  <div class="argument-header">
+    <span class="argument-num">Argument 3</span>
+    <span class="argument-title">Chat establishes a rising floor of inference demand</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Chat is the baseline of inference consumption &mdash; rate-limited by human reading speed, but serving hundreds of millions of users whose per-query compute payload inflates with each model generation. It is a floor that is rising.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>ChatGPT tripled weekly active users from 300 million (Dec &rsquo;24) to 900 million (Dec &rsquo;25). Users send roughly 2.5 billion prompts per day.</li>
+      <li>Meta AI crossed 1 billion monthly active users in Q1 2025 &mdash; faster than any AI product in history.</li>
+      <li>Gemini app reached 650 million monthly active users by Q3 2025, with queries tripling from Q2.</li>
+      <li>A 2025-era chat interaction with a reasoning model performs 10&ndash;50&times; the computation of a 2023-era interaction, due to chain-of-thought reasoning becoming the default mode.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Chat&rsquo;s growth potential as an inference driver is often underestimated because it is constrained by human speed &mdash; synchronous, a handful of exchanges per session. But the constraint applies to <em>frequency</em>, not to <em>intensity</em>. The compute cost per interaction is rising with each model generation as reasoning becomes the default, and the user base is measured in hundreds of millions. Even at human pace, hundreds of millions of users generating requests that each carry an inflating compute payload produce enormous aggregate demand. Chat is not the growth story &mdash; but it is the floor beneath every growth story, and that floor rises automatically with each model upgrade.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Chat alone sustains a massive and growing baseline of inference demand. Every other modality of consumption &mdash; API, agents &mdash; adds on top of this already-rising floor.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 4 ──────── -->
+<div class="argument" id="arg-4">
+  <div class="argument-header">
+    <span class="argument-num">Argument 4</span>
+    <span class="argument-title">API usage multiplies inference demand beyond human speed</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The API layer is where inference demand detaches from human speed. Programmatic volume, expanded context lengths, and chained calls create persistent, automated streams of inference consumption that scale with application usage, not human sessions.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>A single application can issue millions of inference calls per day &mdash; coding assistants evaluating every pull request, customer platforms routing every message, search engines rewriting every query.</li>
+      <li>API use cases routinely push into long-context territory: entire codebases at 50,000&ndash;200,000 tokens, full contracts, complete earnings transcripts. A 100,000-token input is architecturally more demanding than 100&times; a 1,000-token input.</li>
+      <li>Compound pipelines are now standard: a RAG pipeline requires a minimum of two LLM passes for one user-visible interaction. A three-call pipeline using a reasoning model is 3&times; a call that is itself 10&ndash;50&times; more expensive than eighteen months ago.</li>
+      <li>Google reported 7 million developers building with Gemini (5&times; YoY), Vertex AI usage up 40&times;. OpenAI counts 4 million developers.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Three dynamics change simultaneously when developers integrate model access: volume becomes programmatic (millions of calls per day), context lengths expand (scaling compute super-linearly), and calls chain (multiplying per-interaction cost). Developers select the most capable models because capability <em>is</em> product quality, and the most capable models are the most compute-intensive. Smarter models attract harder tasks. Harder tasks consume more compute. Every SaaS platform, developer tool, and enterprise workflow adding an &ldquo;AI feature&rdquo; adds a new persistent stream of inference demand whose per-request intensity escalates with each model generation.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    API-driven inference demand is a multiplier on the chat baseline &mdash; operating at machine speed, at expanded context, with chained architectures. It grows with the number of AI-integrated applications, which is itself growing exponentially.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 5 ──────── -->
+<div class="argument" id="arg-5">
+  <div class="argument-header">
+    <span class="argument-num">Argument 5</span>
+    <span class="argument-title">Agents represent a step-function increase in per-task compute</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Agents are not a request-response pair but autonomous loops that compound inference calls &mdash; each using the most compute-intensive form of reasoning &mdash; across dozens or hundreds of steps, at machine speed, with escalating context. A single agent task consumes 100&ndash;1,000&times; the compute of a chat interaction.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>A single agent task routinely consumes hundreds of thousands to over 1,000,000 tokens. A coding agent reads files, writes code, runs tests, interprets errors, and iterates &mdash; each step a full inference call with growing context.</li>
+      <li>Every step in an agent loop is a decision point where extended reasoning produces the largest quality gains. A 30-step task with 10,000 tokens of chain-of-thought per step generates 300,000 reasoning tokens alone.</li>
+      <li>Agents eliminate the human-speed bottleneck entirely. Sophisticated workflows spawn multiple agents in parallel, each consuming inference at full throughput.</li>
+      <li>Compounding context pressure: by mid-task, the agent operates near maximum context length on every call. The cost curve within a single task accelerates, not just grows linearly.</li>
+      <li>Jassy noted companies are &ldquo;just starting to think about deploying AI agents.&rdquo; Anthropic&rsquo;s economic index: three-quarters of businesses using Claude do so for &ldquo;full task delegation.&rdquo;</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The agent paradigm is multiplicative across every dimension simultaneously: token volume per task (100&ndash;1,000&times; chat), reasoning at every step (compounding the most compute-intensive form of inference), machine speed (no human pauses), and escalating context (each step more expensive than the last). The arithmetic is explicit: a 2023 chat consumed X tokens; a 2025 chat with reasoning consumes 5&ndash;30X; an API pipeline consumes 10&ndash;100X of the new baseline; a single agent task consumes 100&ndash;1,000X of <em>that</em> inflated baseline. Agents do not merely add to inference demand. They multiply it by orders of magnitude &mdash; and they are just beginning to deploy at scale.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Agentic AI is the single largest inference multiplier on the horizon. As agents move from experimentation to production, inference demand will undergo a step-function increase that dwarfs the growth from chat and API combined.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 6 ──────── -->
+<div class="argument" id="arg-6">
+  <div class="argument-header">
+    <span class="argument-num">Argument 6</span>
+    <span class="argument-title">Inference cost declines drive demand expansion, not contraction</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The relationship between inference cost and inference demand is hyperelastic. Every major price reduction has been followed by a demand surge that more than compensated &mdash; usually by an order of magnitude. This is Jevons Paradox at industrial scale, and it makes inference demand structurally insatiable.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>The cost of GPT-4-class inference has fallen ~150&times; in 30 months &mdash; faster than PC compute, bandwidth during the dotcom era, or cloud storage.</li>
+      <li>Google cut Gemini serving unit costs by 78% in 2025, yet token throughput grew 134&times; in 18 months, Cloud AI revenue grew 400% YoY, and 2026 CapEx was guided to $175&ndash;185B.</li>
+      <li>OpenAI slashed API prices by 90%+ since GPT-4, yet revenue grew from $1B to $13B+. Anthropic&rsquo;s inference costs exceeded projections by 23% because demand grew faster than efficiency gains.</li>
+      <li>Nadella: 10&times; software optimization per model generation plus 2&times; per hardware generation. Amodei: optimization is &ldquo;just beginning.&rdquo;</li>
+      <li>At $60/MTok only high-value queries justified API calls. At $0.40/MTok, background agents running continuously become economical. The addressable market expands by orders of magnitude with each price reduction.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The skeptical view of cost declines is that they reduce total spend and shrink the infrastructure opportunity. The empirical record says the opposite. Every price reduction unlocks a new class of application &mdash; agents, background processing, always-on copilots &mdash; that generates 10&ndash;100&times; more tokens per user session than the workload it supplements. The volume effect overwhelms the price effect completely. Google&rsquo;s case is dispositive: 78% cost reduction, 134&times; volume growth, 400% revenue growth, $175B+ in forward capex. The demand created by cheaper inference dwarfs the demand it replaces. Cost declines do not shrink the market; they detonate it.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Inference cost declines are demand accelerants, not threats to the infrastructure thesis. Each reduction expands the addressable market faster than it compresses per-unit revenue, creating a self-reinforcing cycle of growing total compute consumption.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 7 ──────── -->
+<div class="argument" id="arg-7">
+  <div class="argument-header">
+    <span class="argument-num">Argument 7</span>
+    <span class="argument-title">Token volume growth confirms demand is accelerating at unprecedented scale</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Token throughput &mdash; the most direct proxy for aggregate inference demand &mdash; is growing at rates that have no precedent in computing history. The trajectory is accelerating, not plateauing.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Google: 9.7 trillion tokens/month (May 2024) &rarr; 480 trillion (May 2025) &rarr; 980 trillion (July 2025) &rarr; 1.3 quadrillion (October 2025). A 134&times; increase in 18 months.</li>
+      <li>Google&rsquo;s AI infrastructure lead stated internally the company must double serving capacity every six months.</li>
+      <li>OpenAI: processing over 6 billion tokens per minute on the API as of October 2025, with 4 million developers. API traffic doubled within 48 hours of GPT-5&rsquo;s launch.</li>
+      <li>Google processes 7 billion tokens per minute via direct customer API usage alone by Q3 2025.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Token throughput is the closest available proxy for aggregate inference demand because it directly measures computation performed. The numbers are not projections or forecasts &mdash; they are disclosed actuals from the companies with the largest visibility into AI compute consumption. A 134&times; increase in 18 months, with the rate of growth itself accelerating (doubling from May to July, then continuing), indicates the demand curve is not flattening. The fact that Google must double serving capacity every six months &mdash; and is <em>still</em> falling behind &mdash; confirms that supply is not catching up to demand despite record-breaking infrastructure expansion.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Token volume data eliminates the possibility that inference demand is approaching saturation. The observed trajectory is exponential, accelerating, and outpacing supply additions at every measured interval.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 8 ──────── -->
+<div class="argument" id="arg-8">
+  <div class="argument-header">
+    <span class="argument-num">Argument 8</span>
+    <span class="argument-title">User and developer adoption is expanding the demand surface exponentially</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The number of users and developers building on AI models is growing at rates that expand the total inference demand surface &mdash; and every developer who integrates AI creates a persistent workload that scales with their own user base.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>ChatGPT: 300M WAU (Dec &rsquo;24) &rarr; 900M WAU (Dec &rsquo;25). 2.5 billion prompts per day.</li>
+      <li>Meta AI: 1 billion MAU in Q1 2025 &mdash; faster than any AI product in history.</li>
+      <li>Gemini app: 650 million MAU by Q3 2025, queries tripling from Q2.</li>
+      <li>Developer adoption: Google 7M developers on Gemini (5&times; YoY), Vertex AI usage up 40&times;. OpenAI 4M developers. Anthropic Claude Code $2.5B ARR by February 2026.</li>
+      <li>Amodei described coding as the &ldquo;strongest leading indicator of the AI capabilities explosion.&rdquo;</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Inference demand scales with two variables: the number of endpoints generating requests, and the depth of each endpoint&rsquo;s engagement. Consumer adoption provides breadth (billions of users). Developer adoption provides depth &mdash; and crucially, <em>persistence</em>. Every developer building an AI-powered application creates a workload that runs continuously and scales with their own user base, not just with their personal usage. This is the demand surface expanding in two dimensions simultaneously: more humans using AI directly, and more software systems embedding AI as infrastructure. The developer metric is the leading indicator because each developer-integrated application becomes a permanent, scaling inference consumer.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The demand surface for inference is expanding on both the consumer and developer axes simultaneously. Developer adoption is the more consequential metric because it converts individual model access into persistent, scalable application workloads.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 9 ──────── -->
+<div class="argument" id="arg-9">
+  <div class="argument-header">
+    <span class="argument-num">Argument 9</span>
+    <span class="argument-title">Enterprise adoption is early, accelerating, and inference-intensive</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Enterprise AI adoption is inflecting &mdash; not plateauing. The workloads enterprises deploy are persistent, high-volume, and growing in complexity. Every signal from frontier labs and hyperscalers confirms the enterprise diffusion curve is in its early phase.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>OpenAI: enterprise seats grew 9&times; YoY, weekly enterprise messages increased 8&times;, 3M+ paying business users. API business grew faster than ChatGPT consumer.</li>
+      <li>Anthropic: ~80% of revenue from business API. ARR from $1B (Jan 2025) to $19B (Mar 2026). 500+ customers at $1M+ annually. Eight of Fortune 10 are Claude customers.</li>
+      <li>Google Cloud: revenue grew 48% Q4 2025, backlog surged 55% QoQ to $240B. AI-model-driven revenue grew ~400% YoY. In Dec 2025 alone, ~350 customers each processed 100B+ tokens.</li>
+      <li>AWS: $142B run rate, AI capacity monetized &ldquo;as fast as we can install it.&rdquo; Microsoft Azure: 39% growth, demand &ldquo;continues to exceed supply.&rdquo; 80% of CIOs plan to adopt Copilot within 12 months.</li>
+      <li>Nadella: &ldquo;only at the beginning phases of AI diffusion.&rdquo; Jassy: &ldquo;the lion&rsquo;s share of that demand is still yet to come.&rdquo; Amodei: capabilities will &ldquo;spill over into the real world on a large scale&rdquo; in 2026.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Enterprise workloads differ from consumer chat in three critical ways: they are persistent (running 24/7/365), high-volume (millions of transactions per day), and growing in complexity (from simple classification to multi-step agent workflows). The convergence of signals is striking &mdash; every frontier lab reports enterprise as the fastest-growing segment; every hyperscaler reports demand exceeding supply; every CEO frames the current moment as early-innings. The specific metric of 350 Google Cloud customers each processing 100 billion tokens in a single month demonstrates that enterprise inference is already operating at scale that dwarfs consumer usage per customer. And the leaders closest to the demand unanimously state the S-curve is inflecting, not topping.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Enterprise adoption is the critical multiplier for inference demand. It converts AI from a consumer novelty into persistent infrastructure workload &mdash; and by every available signal, the adoption curve is still in its steep early phase.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 10 ──────── -->
+<div class="argument" id="arg-10">
+  <div class="argument-header">
+    <span class="argument-num">Argument 10</span>
+    <span class="argument-title">Revenue trajectories at frontier labs directly proxy inference demand</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    Revenue at frontier labs &mdash; overwhelmingly driven by per-token API consumption &mdash; is the most direct monetization proxy for inference demand. The trajectories are extraordinary and confirm that demand is outrunning supply.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>OpenAI: $1B (2023) &rarr; $3.7B (2024) &rarr; ~$13B+ (2025). Altman suggesting $100B revenue by 2027.</li>
+      <li>Anthropic: revenue growing ~10&times; yearly. Reaching $19B ARR by March 2026 &mdash; estimated 1,167% YoY growth. Most revenue from API inference.</li>
+      <li>Altman: OpenAI is profitable on inference and would be profitable overall if not investing in training next-generation models.</li>
+      <li>Nadella confirmed OpenAI has &ldquo;beaten every business plan projection&rdquo; Microsoft has seen.</li>
+      <li>Every frontier lab CEO reports the same: demand exceeds supply and the constraint is infrastructure, not willingness to pay. Altman says he could double revenue overnight with double the compute.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Revenue is the hardest signal available. It is not survey data, adoption forecasts, or management optimism &mdash; it is customers paying money for inference compute. Anthropic&rsquo;s case is particularly telling: with ~80% of revenue from API inference, its revenue curve is nearly a pure proxy for enterprise inference demand growth. The fact that these companies are profitable on inference (not subsidizing usage) and still supply-constrained (not demand-constrained) means the revenue figures <em>understate</em> the true demand. If Altman could double revenue with double the compute, then the observable revenue is bounded by supply, not by willingness to pay. Amodei&rsquo;s analogy of rice on a chessboard captures it: we are on the 40th square, and the shocks from the first 39 combined are a fraction of what&rsquo;s ahead.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    Frontier lab revenue growth validates that inference demand is real, monetizable, and supply-constrained. The observed revenue underestimates true demand because it is bounded by available compute, not by the market&rsquo;s willingness to consume.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 11 ──────── -->
+<div class="argument" id="arg-11">
+  <div class="argument-header">
+    <span class="argument-num">Argument 11</span>
+    <span class="argument-title">The enterprise workload opportunity is the largest and most durable demand source</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The middle of the barbell &mdash; millions of private, internal, legacy enterprise applications &mdash; represents the largest, most durable, and least appreciated source of future inference demand. This &ldquo;invisible majority&rdquo; of enterprise software is barely beginning to incorporate AI, and its interconnected nature creates nonlinear compute requirements.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>Jassy described the AI compute market as a barbell: frontier labs on one end, productivity workloads on the other. The middle &mdash; enterprise production workloads &mdash; &ldquo;very well may end up being the largest and the most durable.&rdquo;</li>
+      <li>A Fortune 500 company may run 1,000 to 10,000+ custom internal tools, hundreds of databases, tens of thousands of scripts. Each represents accumulated business logic that exists nowhere else.</li>
+      <li>Enterprise applications are deeply interconnected: one action cascades through four or more systems. AI embedded in one application accelerates an entire chain &mdash; the amplification dynamic.</li>
+      <li>Proprietary data creates inference workloads no public model can replicate. Amazon launched Nova Forge for injecting proprietary data into model pretraining.</li>
+      <li>Visa&rsquo;s fraud detection runs on every transaction 24/7. Salesforce agents execute 3 billion workflows/month. Every deployment is a persistent inference workload that runs indefinitely.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The enterprise workload opportunity is structurally different from the consumer and API stories in three ways. First, the <em>scale</em>: millions of private applications, each a candidate for AI integration. Second, the <em>amplification</em>: interconnected systems mean the compute demand is proportional not to the number of applications but to the number of <em>connections between them</em> &mdash; a nonlinear relationship in large enterprises. Third, the <em>durability</em>: proprietary data creates unique value that makes each workload irreplaceable and permanent. These are not discretionary features that can be turned off in a downturn. They are operational improvements embedded in the way the enterprise runs &mdash; persistent, 24/7 inference consumers that exist for as long as the enterprise itself operates.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The enterprise production workload is where the structural, recurring, long-duration inference demand will come from. It is the demand that transforms compute infrastructure from a technology investment into an essential utility &mdash; and it is barely getting started.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 12 ──────── -->
+<div class="argument" id="arg-12">
+  <div class="argument-header">
+    <span class="argument-num">Argument 12</span>
+    <span class="argument-title">AI coding tools are the hidden strategic channel into enterprise compute</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    AI coding tools are not merely a productivity feature. They are the strategic channel through which AI labs gain visibility into enterprise codebases, accelerate the deployment of AI applications, and create a recursive loop where AI builds the systems that consume more AI. The inference implications are enormous and compounding.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>The AI coding agent market grew from ~$500M run-rate (end of 2024) to $5&ndash;6B by Q4 2025 &mdash; 10&times; in a single year.</li>
+      <li>Claude Code: $0 to $2.5B ARR in nine months. 4% of all public GitHub commits authored by Claude Code, projections exceeding 20% by year-end. Business subscriptions quadrupled since January 2026.</li>
+      <li>OpenAI Codex: 2M+ WAU by March 2026, usage up 5&times; since January. GitHub Copilot: 4.7M paid subscribers. Google Antigravity: 1.5M WAU.</li>
+      <li>One Anthropic engineer shipped 300+ pull requests in a month running five parallel Claude Code agents &mdash; the output of an entire small team. Meta CFO: output per engineer rose 30%, power users up 80%.</li>
+      <li>84% of developers now use AI tools in workflow, 51% daily. Codex sessions run autonomously for 7+ hours on a single task.</li>
+      <li>28 million developers worldwide, developer compensation 50&ndash;70% of enterprise IT budgets. Enterprise IT departments carry 12&ndash;24 month backlogs.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>The productivity framing dramatically understates what is happening. AI coding tools create three distinct sources of inference demand. First, the <em>direct</em> demand: every line of code written, reviewed, or analyzed by an AI model consumes inference compute continuously, across millions of developers, indefinitely. Second, the <em>recursive</em> demand: AI makes developers faster, faster developers build more AI applications, those applications generate inference workloads, and the cycle accelerates. Third, the <em>strategic</em> demand: when developers use AI on production codebases, the models gain visibility into how enterprises actually operate &mdash; the workflows, data schemas, and business logic encoded in millions of lines of code. This is not a feature. It is a channel into the operational core of every enterprise on Earth. One Google principal engineer acknowledged that Claude Code reproduced a year of architectural work in one hour. The revenue trajectory ($500M to $5&ndash;6B in one year) confirms the market recognizes this.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    AI coding tools are simultaneously a massive direct inference workload, a recursive accelerant for AI application deployment, and a strategic channel for AI integration into enterprise infrastructure. Their inference impact compounds across all three dimensions.
+  </div>
+</div>
+
+
+<!-- ──────── ARGUMENT 13 ──────── -->
+<div class="argument" id="arg-13">
+  <div class="argument-header">
+    <span class="argument-num">Argument 13</span>
+    <span class="argument-title">The consulting ecosystem systematically converts interest into deployed inference</span>
+  </div>
+  <div class="claim">
+    <div class="tag">Claim</div>
+    The management consulting industry &mdash; McKinsey, BCG, Deloitte, Accenture, PwC &mdash; functions as a transmission mechanism that converts early-mover AI results into industry-wide urgency, urgency into budgets, and budgets into production inference workloads. Their involvement is itself a structural demand signal.
+  </div>
+  <div class="evidence">
+    <div class="tag">Evidence</div>
+    <ul>
+      <li>McKinsey global survey (~2,000 organizations): AI adoption rose from 20% (2017) to 88% (2025). Gen AI usage surged from 33% to 79% in two years. Share of companies deploying AI across 3+ functions tripled from 17% to 51% since 2021.</li>
+      <li>BCG Build for the Future study (1,250 companies): frontier AI-maturity companies deliver 1.7&times; revenue growth, 3.6&times; three-year TSR, 2.7&times; ROIC. They spend 120% more on AI than laggards.</li>
+      <li>BCG: share of AI-driven value from agentic systems expected to nearly double by 2028. 46% of companies already experimenting with agents, 30% allocating &gt;15% of AI budgets to agentic workloads.</li>
+      <li>BCG CEO data point analysis of 6,027 earnings calls: &ldquo;AI Agents,&rdquo; &ldquo;Agentic AI,&rdquo; and &ldquo;AI Tools&rdquo; are the fastest-growing keyword clusters. &ldquo;AI Infrastructure,&rdquo; &ldquo;Hyperscaler,&rdquo; &ldquo;GPU,&rdquo; &ldquo;Data Centers&rdquo; all in high-growth quadrant.</li>
+    </ul>
+  </div>
+  <div class="logic">
+    <div class="tag">Reasoning</div>
+    <p>Every major enterprise technology adoption in the last three decades &mdash; ERP, cloud, mobile &mdash; followed the same pattern: technology emerges, early adopters demonstrate results, consulting firms systematize the transition for the rest of the market. The consulting ecosystem does not merely measure adoption. It <em>causes</em> it. When McKinsey publishes that 88% of organizations use AI and BCG shows frontier adopters capturing 3.6&times; the shareholder return, a CEO who reads those findings does not have the option of waiting. The consulting flywheel is now spinning: measure adoption, publish findings, create urgency, staff implementations, measure ROI, publish again. Each rotation converts more enterprise workloads from evaluation into production &mdash; and from production into the persistent inference infrastructure that sustains them. The keyword analysis of 6,027 earnings calls confirms this is no longer abstract: CEOs are discussing agents, infrastructure, and GPUs in specific, deployment-oriented terms.</p>
+  </div>
+  <div class="verdict">
+    <div class="tag">Therefore</div>
+    The consulting ecosystem is a structural accelerant for inference demand. It operates as a flywheel that systematically converts enterprise awareness into deployment, deployment into ROI evidence, and evidence into further urgency &mdash; each cycle generating more persistent inference workload.
+  </div>
+</div>
+
+
+<!-- ──────── META ARGUMENT ──────── -->
+<div class="meta-argument">
+  <h2>The Overarching Argument</h2>
+  <p>If you accept Arguments 1 through 13 in sequence, the composite thesis is this:</p>
+  <p><strong>Inference &mdash; not training &mdash; is the dominant claim on AI compute</strong> (Argument 1), and the cost per query is escalating structurally with each model generation (Argument 2). <strong>Three modalities of consumption</strong> &mdash; chat as floor (3), API as multiplier (4), agents as step function (5) &mdash; compound on top of each other, each consuming orders of magnitude more compute than the last. <strong>Falling inference costs do not reduce demand; they detonate it</strong> (Argument 6), as confirmed by token volume growth at 134&times; in 18 months (7) and the exponential expansion of the user and developer surface (8).</p>
+  <p><strong>Enterprise adoption is the critical multiplier</strong> (Argument 9), validated by revenue trajectories that proxy inference demand directly and are still supply-constrained (10). <strong>The largest opportunity &mdash; the enterprise production workload &mdash; is barely beginning</strong> (Argument 11), with AI coding tools serving as both a massive direct workload and the strategic channel that accelerates enterprise AI deployment (12). <strong>The consulting ecosystem</strong> systematically converts all of this into production reality (13).</p>
+  <p>The convergence is unanimous. Every frontier lab CEO, every hyperscaler CEO, reports the same condition: demand exceeds supply, the drivers are compounding, and the constraint is infrastructure. Inference demand is not merely growing. It is approaching an inflection that the companies closest to it believe will reshape the economy. The question this thesis answers is <em>why</em>. The question that follows is <em>who will supply the compute</em>.</p>
+</div>
+
+</div><!-- /content -->
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progress-bar"></div>
+
+<!-- Sticky Side Navigation -->
+<aside class="side-nav" id="side-nav">
+  <div class="side-nav-title">Arguments</div>
+  <ul>
+    <li><a href="#arg-1" data-target="arg-1">1. Inference Dominates</a></li>
+    <li><a href="#arg-2" data-target="arg-2">2. Escalating Per-Query Cost</a></li>
+    <li><a href="#arg-3" data-target="arg-3">3. Chat: Rising Floor</a></li>
+    <li><a href="#arg-4" data-target="arg-4">4. API: The Multiplier</a></li>
+    <li><a href="#arg-5" data-target="arg-5">5. Agents: Step Function</a></li>
+    <li><a href="#arg-6" data-target="arg-6">6. Jevons Paradox Engine</a></li>
+    <li><a href="#arg-7" data-target="arg-7">7. Token Volume Proof</a></li>
+    <li><a href="#arg-8" data-target="arg-8">8. Demand Surface Expansion</a></li>
+    <li><a href="#arg-9" data-target="arg-9">9. Enterprise Inflection</a></li>
+    <li><a href="#arg-10" data-target="arg-10">10. Revenue Validation</a></li>
+    <li><a href="#arg-11" data-target="arg-11">11. Enterprise Workloads</a></li>
+    <li><a href="#arg-12" data-target="arg-12">12. Coding Tools Channel</a></li>
+    <li><a href="#arg-13" data-target="arg-13">13. Consulting Flywheel</a></li>
+  </ul>
+</aside>
+
+<script>
+(function() {
+  const sideNav = document.getElementById('side-nav');
+  const progressBar = document.getElementById('progress-bar');
+  const navLinks = sideNav.querySelectorAll('a[data-target]');
+  const cover = document.querySelector('.cover');
+
+  const sectionIds = Array.from(navLinks).map(a => a.dataset.target);
+  const sectionEls = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  // ── Cursor-proximity nav (opens only when cursor approaches the right edge) ──
+  let isArmed = false;      // true once the user has scrolled past the cover
+  let isHovered = false;    // true when the cursor is near the right edge / over the nav
+  const HOVER_ZONE = 200;    // px from the right edge that triggers opening
+
+  function applyNavVisibility() {
+    if (isArmed && isHovered) {
+      sideNav.classList.add('visible');
+    } else {
+      sideNav.classList.remove('visible');
+    }
+  }
+
+  function checkNavVisibility() {
+    const coverBottom = cover.getBoundingClientRect().bottom;
+    isArmed = coverBottom < 0;
+    if (!isArmed) isHovered = false;
+    applyNavVisibility();
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    if (!isArmed) return;
+    const isOpen = sideNav.classList.contains('visible');
+    const threshold = isOpen
+      ? window.innerWidth - sideNav.offsetWidth
+      : window.innerWidth - HOVER_ZONE;
+    const shouldHover = e.clientX >= threshold;
+    if (shouldHover !== isHovered) {
+      isHovered = shouldHover;
+      applyNavVisibility();
+    }
+  });
+
+  document.addEventListener('mouseleave', function() {
+    if (isHovered) {
+      isHovered = false;
+      applyNavVisibility();
+    }
+  });
+
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  }
+
+  function updateActiveSection() {
+    const scrollPos = window.scrollY + 120;
+    let currentId = sectionIds[0];
+    for (const el of sectionEls) {
+      if (el.offsetTop <= scrollPos) currentId = el.id;
+    }
+    navLinks.forEach(link => {
+      if (link.dataset.target === currentId) {
+        link.classList.add('active');
+        const lr = link.getBoundingClientRect();
+        const nr = sideNav.getBoundingClientRect();
+        if (lr.top < nr.top + 60 || lr.bottom > nr.bottom - 20) {
+          link.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        checkNavVisibility();
+        updateProgress();
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.getElementById(this.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  checkNavVisibility();
+  updateProgress();
+  updateActiveSection();
+})();
+</script>
+
+
+<!-- Touch-only Sections pill -->
+<button class="sections-pill" id="sections-pill" aria-label="Open sections">
+  <span class="sections-pill-icon"><span></span><span></span><span></span></span>
+  Sections
+</button>
+<div class="sections-overlay" id="sections-overlay" role="dialog" aria-modal="true" aria-label="Sections">
+  <div class="sections-overlay-inner">
+    <button class="sections-close" id="sections-close" aria-label="Close sections">&times;</button>
+    <h3>Sections</h3>
+    <ul class="sections-overlay-list" id="sections-overlay-list"></ul>
+  </div>
+</div>
+<script>
+(function() {
+  const pill = document.getElementById('sections-pill');
+  const overlay = document.getElementById('sections-overlay');
+  const overlayList = document.getElementById('sections-overlay-list');
+  const closeBtn = document.getElementById('sections-close');
+  const sideNav = document.getElementById('side-nav');
+  if (!pill || !overlay || !overlayList || !sideNav) return;
+
+  const sideLinks = sideNav.querySelectorAll('a[data-target]');
+  sideLinks.forEach(link => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + link.dataset.target;
+    a.dataset.target = link.dataset.target;
+    a.textContent = link.textContent.trim();
+    li.appendChild(a);
+    overlayList.appendChild(li);
+  });
+
+  function openOverlay() {
+    overlay.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeOverlay() {
+    overlay.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  pill.addEventListener('click', openOverlay);
+  closeBtn.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  overlayList.addEventListener('click', function(e) {
+    const a = e.target.closest('a[data-target]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.dataset.target);
+    if (target) {
+      closeOverlay();
+      setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 140);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && overlay.classList.contains('visible')) closeOverlay();
+  });
+})();
+</script>
+
+</body>
+</html>
